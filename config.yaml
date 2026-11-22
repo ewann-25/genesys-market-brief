@@ -1,0 +1,76 @@
+# =====================================================================
+#  Genesys Ventures LLP – Daily Market Brief : settings
+#  Everything here is NON-secret and safe to commit.
+#  Passwords / email addresses live in GitHub Secrets (see README).
+# =====================================================================
+
+firm:
+  name: "Genesys Ventures LLP"
+  city: ""                 # shown after the firm name in the footer ("" = hidden)
+  # Shown in the image footer. Leave a value as "" to hide it.
+  # Example: phone: "+91 98271 12345"   website: "www.yourfirm.in"
+  phone: ""
+  website: ""
+  # Optional: your SEBI / AMFI registration line, e.g. "SEBI Reg. No. INA000000000".
+  # Strongly recommended for client-facing material – check with your compliance officer.
+  registration_line: ""
+
+# Brand colours (hex). Background is a gradient from bg_top to bg_bottom.
+brand:
+  bg_top: "#061A30"        # deep navy
+  bg_bottom: "#073B45"     # deep teal
+  accent: "#2DD4A7"        # brand green-teal (logo, highlights)
+  accent_2: "#14B8A6"      # secondary teal
+  up: "#34D399"            # green for rising numbers
+  down: "#F87171"          # red for falling numbers
+  text: "#FFFFFF"
+  muted: "#9DB2C7"         # secondary text
+
+schedule:
+  # true  = send every single day, including weekends & NSE holidays (those editions show the latest
+  #         close and say "Markets are closed today").
+  # false = send on NSE trading days only.
+  send_every_day: true
+  # "evening": built after the market closes, with THAT day's closing figures (scheduled ~4:00 PM IST).
+  # "morning": built before the market opens, with the previous trading day's close.
+  edition: evening
+  # IST time after which today's NSE close is treated as final (trading ends 3:30 PM).
+  close_ready_time: "15:45"
+
+market:
+  # Main index cards (in this order). ticker = Yahoo Finance symbol.
+  indices:
+    - { name: "Nifty 50",   ticker: "^NSEI" }
+    - { name: "Sensex",     ticker: "^BSESN" }
+    - { name: "Bank Nifty", ticker: "^NSEBANK" }
+  # Sector heatmap tiles. All six verified on Yahoo Finance (Nov 2026).
+  sectors:
+    - { name: "IT",     ticker: "^CNXIT" }
+    - { name: "Pharma", ticker: "^CNXPHARMA" }
+    - { name: "Auto",   ticker: "^CNXAUTO" }
+    - { name: "FMCG",   ticker: "^CNXFMCG" }
+    - { name: "Metal",  ticker: "^CNXMETAL" }
+    - { name: "Realty", ticker: "^CNXREALTY" }
+  min_sectors: 4             # fail the run if fewer sector indices load than this
+  trend_days: 5              # points in the Nifty mini chart
+  retries: 3                 # attempts before giving up and alerting you
+  retry_delay_seconds: 120   # 3 tries x 2 min: covers Yahoo publishing the close a little late
+
+news:
+  enabled: true
+  max_headlines: 3
+  max_age_hours: 24          # only headlines published in the last N hours
+  max_words: 11              # "under 12 words"
+  # Free RSS feeds. Feeds that fail or are stale are skipped automatically.
+  feeds:
+    - { source: "ET Markets",        url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms" }
+    - { source: "Mint",              url: "https://www.livemint.com/rss/markets" }
+    - { source: "Business Standard", url: "https://www.business-standard.com/rss/markets-106.rss" }
+    - { source: "Moneycontrol",      url: "https://www.moneycontrol.com/rss/marketreports.xml" }
+
+tips:
+  no_repeat_window: 60       # a tip will not repeat within this many sends
+
+email:
+  subject_prefix: "📊 Daily Market Brief"
+  sender_name: "Genesys Market Brief"

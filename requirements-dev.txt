@@ -1,0 +1,4 @@
+# Only needed to run the test suite locally (not used by GitHub Actions' daily run).
+-r requirements.txt
+pytest==9.2.0
+aiosmtpd==1.4.6

@@ -1,0 +1,115 @@
+{
+  "_readme": "NSE equity trading holidays (weekdays only - weekends are skipped automatically). Edit freely. Each year: replace the list when NSE publishes its circular (usually mid/late December) and set 'provisional' to false.",
+  "2026": {
+    "provisional": false,
+    "source": "NSE circular for 2026 (cross-checked Nov 2026)",
+    "holidays": [
+      {
+        "date": "2026-01-26",
+        "name": "Republic Day"
+      },
+      {
+        "date": "2026-03-03",
+        "name": "Holi"
+      },
+      {
+        "date": "2026-03-26",
+        "name": "Shri Ram Navami"
+      },
+      {
+        "date": "2026-03-31",
+        "name": "Shri Mahavir Jayanti"
+      },
+      {
+        "date": "2026-04-03",
+        "name": "Good Friday"
+      },
+      {
+        "date": "2026-04-14",
+        "name": "Dr. Baba Saheb Ambedkar Jayanti"
+      },
+      {
+        "date": "2026-05-01",
+        "name": "Maharashtra Day"
+      },
+      {
+        "date": "2026-05-28",
+        "name": "Bakri Id"
+      },
+      {
+        "date": "2026-06-26",
+        "name": "Muharram"
+      },
+      {
+        "date": "2026-09-14",
+        "name": "Ganesh Chaturthi"
+      },
+      {
+        "date": "2026-10-02",
+        "name": "Mahatma Gandhi Jayanti"
+      },
+      {
+        "date": "2026-10-20",
+        "name": "Dussehra"
+      },
+      {
+        "date": "2026-11-10",
+        "name": "Diwali Balipratipada"
+      },
+      {
+        "date": "2026-11-24",
+        "name": "Guru Nanak Jayanti"
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas"
+      }
+    ]
+  },
+  "2027": {
+    "provisional": true,
+    "source": "TENTATIVE - estimated festival dates; NSE has not published 2027 list yet. Replace in Dec 2026.",
+    "holidays": [
+      {
+        "date": "2027-01-26",
+        "name": "Republic Day"
+      },
+      {
+        "date": "2027-03-10",
+        "name": "Id-Ul-Fitr (Ramzan Id)"
+      },
+      {
+        "date": "2027-03-22",
+        "name": "Holi"
+      },
+      {
+        "date": "2027-03-26",
+        "name": "Good Friday"
+      },
+      {
+        "date": "2027-04-14",
+        "name": "Dr. Baba Saheb Ambedkar Jayanti"
+      },
+      {
+        "date": "2027-04-15",
+        "name": "Shri Ram Navami"
+      },
+      {
+        "date": "2027-04-19",
+        "name": "Shri Mahavir Jayanti"
+      },
+      {
+        "date": "2027-05-17",
+        "name": "Bakri Id"
+      },
+      {
+        "date": "2027-06-16",
+        "name": "Muharram"
+      },
+      {
+        "date": "2027-10-29",
+        "name": "Diwali Laxmi Pujan"
+      }
+    ]
+  }
+}

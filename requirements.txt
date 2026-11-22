@@ -1,0 +1,10 @@
+# Exact versions, tested together on Python 3.12 (Nov 2026).
+yfinance==1.8.0
+curl-cffi==0.17.0
+pandas==3.1.1
+numpy==2.5.5
+matplotlib==3.11.2
+pillow==13.0.0
+feedparser==6.0.14
+PyYAML==6.0.4
+requests==2.34.2

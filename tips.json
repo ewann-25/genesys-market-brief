@@ -1,0 +1,385 @@
+{
+  "_readme": "Money tips for the daily brief. Keep each under 25 words, educational only: no buy/sell calls, no return promises, no named schemes. 'id' must be unique; add new tips at the end with the next id.",
+  "tips": [
+    {
+      "id": 1,
+      "topic": "SIP",
+      "text": "A SIP lets you invest a fixed amount regularly, building discipline without needing to time the market."
+    },
+    {
+      "id": 2,
+      "topic": "Compounding",
+      "text": "Compounding means earning returns on your past returns. The longer money stays invested, the stronger this effect can become."
+    },
+    {
+      "id": 3,
+      "topic": "Emergency fund",
+      "text": "Build an emergency fund covering at least six months of essential expenses before taking on long-term investment risk."
+    },
+    {
+      "id": 4,
+      "topic": "Goal planning",
+      "text": "Write down each financial goal with the amount needed and a date. Clear goals lead to better investment decisions."
+    },
+    {
+      "id": 5,
+      "topic": "Insurance",
+      "text": "Insurance is for protection, not investment. Get adequate cover first, then invest separately for your goals."
+    },
+    {
+      "id": 6,
+      "topic": "Diversification",
+      "text": "Don't put all your eggs in one basket. Spreading money across asset classes can soften the impact of any single fall."
+    },
+    {
+      "id": 7,
+      "topic": "Staying invested",
+      "text": "Market ups and downs are normal. Volatility is the price investors pay for the potential of long-term growth."
+    },
+    {
+      "id": 8,
+      "topic": "Tax awareness",
+      "text": "Plan tax-saving investments at the start of the financial year, not in a last-minute rush in March."
+    },
+    {
+      "id": 9,
+      "topic": "Avoid panic selling",
+      "text": "Selling in panic can turn a temporary decline into a permanent loss. Pause and revisit your plan first."
+    },
+    {
+      "id": 10,
+      "topic": "Starting early",
+      "text": "Starting early gives your money more time to grow. Small amounts invested in your twenties can make a big difference."
+    },
+    {
+      "id": 11,
+      "topic": "Inflation",
+      "text": "Inflation quietly reduces the purchasing power of money. Cash left idle can lose real value over time."
+    },
+    {
+      "id": 12,
+      "topic": "Asset allocation",
+      "text": "Asset allocation, your mix of equity, debt and gold, often matters more than picking individual investments."
+    },
+    {
+      "id": 13,
+      "topic": "SIP",
+      "text": "With a SIP you get more units when prices are low and fewer when they are high. This is called rupee cost averaging."
+    },
+    {
+      "id": 14,
+      "topic": "Compounding",
+      "text": "Rule of 72: divide 72 by an annual rate of return to estimate roughly how many years money takes to double."
+    },
+    {
+      "id": 15,
+      "topic": "Emergency fund",
+      "text": "Keep your emergency fund in safe, easily accessible options so you can use it quickly when needed."
+    },
+    {
+      "id": 16,
+      "topic": "Goal planning",
+      "text": "Short-term and long-term goals need different approaches. Match each investment to the time horizon of its goal."
+    },
+    {
+      "id": 17,
+      "topic": "Insurance",
+      "text": "Term insurance offers high life cover at a relatively low cost and helps protect your family's financial future."
+    },
+    {
+      "id": 18,
+      "topic": "Diversification",
+      "text": "Diversification does not remove risk, but it can help smooth the ups and downs of your overall portfolio."
+    },
+    {
+      "id": 19,
+      "topic": "Staying invested",
+      "text": "Short-term market falls are part of investing. Long-term goals deserve long-term patience."
+    },
+    {
+      "id": 20,
+      "topic": "Tax awareness",
+      "text": "Compare the old and new tax regimes every year. The better choice depends on your income and deductions."
+    },
+    {
+      "id": 21,
+      "topic": "Avoid panic selling",
+      "text": "Before reacting to market news, ask yourself: has my goal or time horizon changed? If not, review calmly."
+    },
+    {
+      "id": 22,
+      "topic": "Starting early",
+      "text": "Waiting for the 'perfect time' to invest often costs valuable years. Begin with a plan, even if the amount is small."
+    },
+    {
+      "id": 23,
+      "topic": "Inflation",
+      "text": "At an assumed 6% inflation rate, prices roughly double in about 12 years. Keep this in mind when planning goals."
+    },
+    {
+      "id": 24,
+      "topic": "Asset allocation",
+      "text": "Your asset allocation should reflect your age, goals, income stability and comfort with risk."
+    },
+    {
+      "id": 25,
+      "topic": "SIP",
+      "text": "Even a small monthly SIP matters. Consistency over many years often counts for more than the starting amount."
+    },
+    {
+      "id": 26,
+      "topic": "Compounding",
+      "text": "Time in the market matters. Starting ten years earlier can matter more than investing a larger amount later."
+    },
+    {
+      "id": 27,
+      "topic": "Emergency fund",
+      "text": "An emergency fund protects your long-term investments from being withdrawn at the wrong time."
+    },
+    {
+      "id": 28,
+      "topic": "Goal planning",
+      "text": "Account for inflation when setting goal amounts. Something that costs ₹10 lakh today will usually cost more in ten years."
+    },
+    {
+      "id": 29,
+      "topic": "Insurance",
+      "text": "Health insurance protects your savings from large medical bills. Consider adequate cover for every family member."
+    },
+    {
+      "id": 30,
+      "topic": "Diversification",
+      "text": "Owning many similar funds is not true diversification. Check whether your investments actually overlap."
+    },
+    {
+      "id": 31,
+      "topic": "Staying invested",
+      "text": "Trying to time the market is very difficult. Staying invested according to your plan is usually simpler."
+    },
+    {
+      "id": 32,
+      "topic": "Tax awareness",
+      "text": "Tax saving should support your goals. Avoid choosing a product only because it saves tax."
+    },
+    {
+      "id": 33,
+      "topic": "Avoid panic selling",
+      "text": "Headlines are designed to grab attention. Don't let one day's news decide a long-term investment."
+    },
+    {
+      "id": 34,
+      "topic": "Starting early",
+      "text": "Start retirement saving with your first salary. Early contributions have the longest time to compound."
+    },
+    {
+      "id": 35,
+      "topic": "Inflation",
+      "text": "A savings account alone may not keep pace with inflation for long-term goals. Consider your time horizon carefully."
+    },
+    {
+      "id": 36,
+      "topic": "Asset allocation",
+      "text": "Rebalance about once a year to bring your portfolio back to its intended mix, rather than reacting to daily moves."
+    },
+    {
+      "id": 37,
+      "topic": "SIP",
+      "text": "Link each SIP to a specific goal, like education or retirement. A clear purpose makes it easier to stay invested."
+    },
+    {
+      "id": 38,
+      "topic": "Compounding",
+      "text": "Reinvesting income, instead of withdrawing it, lets compounding work on a bigger base over time."
+    },
+    {
+      "id": 39,
+      "topic": "Emergency fund",
+      "text": "Medical bills, job loss or urgent repairs can strike anytime. An emergency fund turns a crisis into a manageable problem."
+    },
+    {
+      "id": 40,
+      "topic": "Goal planning",
+      "text": "Review your financial plan at least once a year, and whenever a major life event happens."
+    },
+    {
+      "id": 41,
+      "topic": "Insurance",
+      "text": "Read your policy document carefully. Waiting periods, exclusions and sub-limits matter when you make a claim."
+    },
+    {
+      "id": 42,
+      "topic": "Diversification",
+      "text": "Concentrating your savings in a single stock, sector or property can increase risk significantly."
+    },
+    {
+      "id": 43,
+      "topic": "Staying invested",
+      "text": "Checking your portfolio every day can lead to emotional decisions. Review it periodically against your goals instead."
+    },
+    {
+      "id": 44,
+      "topic": "Tax awareness",
+      "text": "Tax-saving options differ in lock-in period, risk and liquidity. Understand all three before choosing."
+    },
+    {
+      "id": 45,
+      "topic": "Avoid panic selling",
+      "text": "Fear and greed drive many poor investment decisions. A written plan helps you stay calm in both."
+    },
+    {
+      "id": 46,
+      "topic": "Starting early",
+      "text": "Teach children about saving early. Simple habits built young can last a lifetime."
+    },
+    {
+      "id": 47,
+      "topic": "Inflation",
+      "text": "When comparing returns, think in real terms: what remains after inflation and taxes."
+    },
+    {
+      "id": 48,
+      "topic": "Asset allocation",
+      "text": "As a goal approaches, gradually moving money to less volatile assets can help protect what you have built."
+    },
+    {
+      "id": 49,
+      "topic": "SIP",
+      "text": "Consider raising your SIP amount when your income rises. A small yearly step-up can make a meaningful difference."
+    },
+    {
+      "id": 50,
+      "topic": "Compounding",
+      "text": "Small, regular savings can grow meaningfully over decades. Patience is the key ingredient in compounding."
+    },
+    {
+      "id": 51,
+      "topic": "Emergency fund",
+      "text": "If you use your emergency fund, make refilling it a priority before resuming other financial goals."
+    },
+    {
+      "id": 52,
+      "topic": "Goal planning",
+      "text": "Plan for retirement separately from other goals. It is one goal you cannot fund with a loan."
+    },
+    {
+      "id": 53,
+      "topic": "Insurance",
+      "text": "Disclose your health history honestly when taking a policy. Accurate disclosure helps avoid claim rejections later."
+    },
+    {
+      "id": 54,
+      "topic": "Diversification",
+      "text": "Diversify across asset classes such as equity, debt and gold, based on your goals and risk profile."
+    },
+    {
+      "id": 55,
+      "topic": "Staying invested",
+      "text": "Missing just a few of the market's best days can hurt long-term results, and those days cannot be predicted."
+    },
+    {
+      "id": 56,
+      "topic": "Tax awareness",
+      "text": "Understand how each investment is taxed. Post-tax returns are what you actually keep."
+    },
+    {
+      "id": 57,
+      "topic": "Avoid panic selling",
+      "text": "When markets fall, speak to your advisor before acting. A calm second view can prevent costly mistakes."
+    },
+    {
+      "id": 58,
+      "topic": "Inflation",
+      "text": "Healthcare and education costs often rise faster than general inflation. Plan for them separately."
+    },
+    {
+      "id": 59,
+      "topic": "Asset allocation",
+      "text": "There is no one-size-fits-all portfolio. The right mix is one that fits your plan and lets you stay invested."
+    },
+    {
+      "id": 60,
+      "topic": "SIP",
+      "text": "Pausing a SIP during market falls can mean missing lower prices. Review your goals before stopping a long-term SIP."
+    },
+    {
+      "id": 61,
+      "topic": "Insurance",
+      "text": "Review your insurance cover after marriage, children or a home loan, as your responsibilities change."
+    },
+    {
+      "id": 62,
+      "topic": "Tax awareness",
+      "text": "File your income tax return on time, even if no tax is due. It builds a clean financial record."
+    },
+    {
+      "id": 63,
+      "topic": "Goal planning",
+      "text": "Avoid dipping into retirement savings for other goals. Rebuilding them later is harder than it seems."
+    },
+    {
+      "id": 64,
+      "topic": "Staying invested",
+      "text": "Markets have faced many corrections over the years. Past performance does not guarantee future results, so focus on your plan."
+    },
+    {
+      "id": 65,
+      "topic": "Basics",
+      "text": "Track your monthly expenses. Knowing where your money goes is the first step to saving more."
+    },
+    {
+      "id": 66,
+      "topic": "Basics",
+      "text": "Pay yourself first: set aside savings at the start of the month, then spend what remains."
+    },
+    {
+      "id": 67,
+      "topic": "Basics",
+      "text": "Clear high-interest debt like credit card dues early. The interest you avoid can be larger than what many investments earn."
+    },
+    {
+      "id": 68,
+      "topic": "Basics",
+      "text": "Update nominees on all your bank accounts, investments and insurance policies. It saves your family hassle later."
+    },
+    {
+      "id": 69,
+      "topic": "Basics",
+      "text": "Keep your KYC details, address and mobile number updated with every bank and financial institution."
+    },
+    {
+      "id": 70,
+      "topic": "Basics",
+      "text": "Be wary of anyone promising very high returns with no risk. Every real investment carries some risk."
+    },
+    {
+      "id": 71,
+      "topic": "Basics",
+      "text": "Never share OTPs, PINs or passwords with anyone, even someone claiming to call from your bank."
+    },
+    {
+      "id": 72,
+      "topic": "Basics",
+      "text": "Avoid investing in products you don't fully understand. Ask questions until the risks and costs are clear."
+    },
+    {
+      "id": 73,
+      "topic": "Basics",
+      "text": "Costs add up over time. Understand expense ratios, charges and exit loads before you invest."
+    },
+    {
+      "id": 74,
+      "topic": "Basics",
+      "text": "Keep a will and organised records of your assets, so your family can access them smoothly."
+    },
+    {
+      "id": 75,
+      "topic": "Insurance",
+      "text": "Insurance and investment work best when kept separate. Mixing them can mean low cover and unclear returns."
+    },
+    {
+      "id": 76,
+      "topic": "Asset allocation",
+      "text": "Your asset allocation may need to change as life changes. Revisit it when your goals or responsibilities shift."
+    }
+  ]
+}
