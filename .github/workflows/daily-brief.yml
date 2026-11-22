@@ -1,0 +1,88 @@
+name: Daily Market Brief
+
+on:
+  # 10:30 UTC = 4:00 PM IST, every day (after the 3:30 PM market close, so it carries that day's close).
+  # GitHub can start scheduled runs a few minutes late. Weekend/holiday editions show the latest close.
+  schedule:
+    - cron: "30 10 * * *"
+
+  # "Run workflow" button on the Actions tab, for testing.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview = email only you · send = real email to Dad (CC you) · test = make the image only"
+        type: choice
+        options: [preview, send, test]
+        default: preview
+      force:
+        description: "Send even if today's brief was already sent"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write      # needed to save the tip history (state/tips_state.json) back to the repo
+
+concurrency:
+  group: daily-market-brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build and send the brief
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          DAD_EMAIL: ${{ secrets.DAD_EMAIL }}
+          MY_EMAIL: ${{ secrets.MY_EMAIL }}
+          # Scheduled runs are always real sends; manual runs use the chosen mode.
+          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          ARGS=""
+          case "$MODE" in
+            send)    ARGS="" ;;
+            preview) ARGS="--preview" ;;
+            test)    ARGS="--test" ;;
+            *) echo "Unknown mode: $MODE"; exit 2 ;;
+          esac
+          if [ "$FORCE" = "true" ]; then ARGS="$ARGS --force"; fi
+          echo "Running: python -m brief $ARGS"
+          python -m brief $ARGS
+
+      - name: Save tip history
+        if: success()
+        run: |
+          if git diff --quiet -- state/; then
+            echo "No tip-history change to save."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/
+          git commit -m "Tip history: $(date -u +%F)"
+          git pull --rebase
+          git push
+
+      - name: Keep today's image and log (downloadable from the run page for 14 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief-${{ github.run_number }}
+          path: output/
+          if-no-files-found: ignore
+          retention-days: 14
