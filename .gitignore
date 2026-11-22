@@ -1,0 +1,22 @@
+# Secrets – never commit these
+.env
+.env.*
+*.env
+!.env.example
+secrets.*
+credentials*.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated output (images, logs) – regenerated every run
+output/
+
+# OS / editor junk
+.DS_Store
+.idea/
+.vscode/
