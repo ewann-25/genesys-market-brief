@@ -147,3 +147,12 @@ def test_real_send_never_sends_the_same_day_twice(smtp_server, monkeypatch, cfg,
     monkeypatch.setattr(main_mod, "already_sent", lambda d: d == date(2026, 11, 23))
     assert main_mod.main(["--date", "2026-11-23"]) == 0
     assert smtp_server.messages == []
+
+
+def test_quiet_fail_sends_no_alert(smtp_server, monkeypatch, cfg, cal):
+    def boom(_cfg, _today, **_kw):
+        raise MarketDataError("close not published yet")
+    monkeypatch.setattr(main_mod, "fetch_snapshot", boom)
+    monkeypatch.setattr(main_mod, "already_sent", lambda d: False)
+    assert main_mod.main(["--date", "2026-11-23", "--quiet-fail"]) == 0
+    assert smtp_server.messages == []
