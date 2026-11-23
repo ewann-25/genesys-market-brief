@@ -61,6 +61,8 @@ def parse_args(argv=None):
     ap.add_argument("--scenario", choices=scenarios.SCENARIOS, help="use fake data for an edge case (test/preview only)")
     ap.add_argument("--date", type=date.fromisoformat, help="pretend today is YYYY-MM-DD")
     ap.add_argument("--force", action="store_true", help="run even on a weekend / NSE holiday")
+    ap.add_argument("--quiet-fail", action="store_true",
+                    help="on failure, log it and exit 0 without an alert email (a later scheduled slot retries)")
     return ap.parse_args(argv)
 
 
@@ -273,6 +275,9 @@ def main(argv=None) -> int:
         log.debug(traceback.format_exc())
         if mode == "build":
             write_outbox(today, status="error", reason=str(exc))
+        if args.quiet_fail:
+            log.warning("Not sent this time – a later scheduled slot will retry. (No alert email.)")
+            return 0
         if mode in ("send", "preview"):
             me = secrets.my_email or secrets.gmail_address
             body = (
