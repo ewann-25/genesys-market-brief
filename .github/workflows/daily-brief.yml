@@ -1,10 +1,15 @@
 name: Daily Market Brief
 
 on:
-  # 10:30 UTC = 4:00 PM IST, every day (after the 3:30 PM market close, so it carries that day's close).
-  # GitHub can start scheduled runs a few minutes late. Weekend/holiday editions show the latest close.
+  # Four daily slots (IST = UTC + 5:30): 4:00, 4:20, 4:45 and 5:15 PM IST.
+  # GitHub's free scheduler can be late or skip a run, so later slots are retries:
+  # whichever runs first sends the brief; the others see it was already sent and do nothing.
+  # Only the last slot (5:15 PM) emails you an alert if the brief still could not be sent.
   schedule:
     - cron: "30 10 * * *"
+    - cron: "50 10 * * *"
+    - cron: "15 11 * * *"
+    - cron: "45 11 * * *"
 
   # "Run workflow" button on the Actions tab, for testing.
   workflow_dispatch:
@@ -52,6 +57,8 @@ jobs:
           # Scheduled runs are always real sends; manual runs use the chosen mode.
           MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
           FORCE: ${{ inputs.force }}
+          # Early scheduled slots fail quietly (a later slot retries); the last slot alerts you.
+          QUIET: ${{ github.event_name == 'schedule' && github.event.schedule != '45 11 * * *' }}
         run: |
           ARGS=""
           case "$MODE" in
@@ -61,6 +68,7 @@ jobs:
             *) echo "Unknown mode: $MODE"; exit 2 ;;
           esac
           if [ "$FORCE" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ "$QUIET" = "true" ]; then ARGS="$ARGS --quiet-fail"; fi
           echo "Running: python -m brief $ARGS"
           python -m brief $ARGS
 
