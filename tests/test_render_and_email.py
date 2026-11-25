@@ -42,6 +42,8 @@ def _patch_live_data(monkeypatch, cfg, cal, scenario="big_up"):
     monkeypatch.setattr(main_mod, "fetch_headlines", lambda _cfg: scenarios.build(scenario, cfg, date(2026, 11, 23), cal)[1])
     saved = {}
     monkeypatch.setattr(main_mod, "save_state", lambda st: saved.update(st))
+    monkeypatch.setattr(main_mod, "already_sent", lambda d: False)   # tests must not depend on the real history
+    monkeypatch.setattr(main_mod, "load_state", lambda: {"history": []})
     return saved
 
 
@@ -98,6 +100,7 @@ def test_holiday_real_run_sends_nothing(smtp_server, monkeypatch, cfg, cal):
 
 
 def test_data_failure_alerts_me_not_dad(smtp_server, monkeypatch, cfg, cal):
+    monkeypatch.setattr(main_mod, "already_sent", lambda d: False)
     def boom(_cfg, _today, **_kw):
         raise MarketDataError("Market data failed after 3 attempts. Last error: Yahoo down")
     monkeypatch.setattr(main_mod, "fetch_snapshot", boom)
@@ -156,3 +159,27 @@ def test_quiet_fail_sends_no_alert(smtp_server, monkeypatch, cfg, cal):
     monkeypatch.setattr(main_mod, "already_sent", lambda d: False)
     assert main_mod.main(["--date", "2026-11-23", "--quiet-fail"]) == 0
     assert smtp_server.messages == []
+
+
+def test_late_github_run_at_3am_sends_nothing(smtp_server, monkeypatch, cfg, cal):
+    from datetime import datetime
+    from brief.trading_calendar import IST
+    _patch_live_data(monkeypatch, cfg, cal)
+    monkeypatch.setattr(main_mod, "already_sent", lambda d: False)
+    monkeypatch.setattr(main_mod, "now_ist", lambda: datetime(2026, 11, 26, 3, 0, tzinfo=IST))
+    assert main_mod.main([]) == 0
+    assert main_mod.main(["--build"]) == 0
+    assert smtp_server.messages == []
+    import json
+    assert json.loads((main_mod.OUTPUT_DIR / "outbox_latest.json").read_text())["status"] == "skip"
+
+
+def test_run_inside_window_sends_todays_edition(smtp_server, monkeypatch, cfg, cal):
+    from datetime import datetime
+    from brief.trading_calendar import IST
+    _patch_live_data(monkeypatch, cfg, cal)
+    monkeypatch.setattr(main_mod, "already_sent", lambda d: False)
+    monkeypatch.setattr(main_mod, "now_ist", lambda: datetime(2026, 11, 26, 16, 5, tzinfo=IST))
+    assert main_mod.main([]) == 0
+    subj = [m["msg"]["Subject"] for m in smtp_server.messages]
+    assert any("Thursday, 26 Nov 2026" in s for s in subj), subj
