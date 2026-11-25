@@ -27,7 +27,7 @@ from brief.news import fetch_headlines
 from brief.render import BriefContent, render_brief, save_png
 from brief.summary import build_caption, build_summary
 from brief.tips import choose_tip, load_state, load_tips, record_tip, save_state
-from brief.trading_calendar import IST, TradingCalendar, today_ist
+from brief.trading_calendar import TradingCalendar, now_ist
 
 log = logging.getLogger("brief")
 
@@ -128,13 +128,23 @@ def main(argv=None) -> int:
     cfg = load_config()
     sched = cfg.get("schedule", {})
     evening = sched.get("edition", "morning") == "evening"
-    today = args.date or (scenarios.default_scenario_date(args.scenario) if args.scenario and not args.date else today_ist())
+    now = now_ist()
+    today = args.date or (scenarios.default_scenario_date(args.scenario) if args.scenario and not args.date else now.date())
     shifted = False
     if evening and not args.date and not args.scenario:
-        # Evening edition: before today's close is final, the newest complete edition is yesterday's
-        # (this also covers a run that was missed yesterday and only starts this morning).
         hh, mm = (int(x) for x in str(sched.get("close_ready_time", "15:45")).split(":"))
-        if TradingCalendar().is_trading_day(today) and datetime.now(IST).time() < time(hh, mm):
+        before_close = now.time() < time(hh, mm)
+        if before_close and mode in ("send", "build") and not args.force:
+            # Sending window is 3:45 PM – midnight IST. GitHub sometimes starts scheduled runs hours late;
+            # a run landing at, say, 3 AM must NOT email Dad – it does nothing instead.
+            setup_logging(today)
+            log.info("Outside the sending window (%s – midnight IST); it is %s IST. Nothing sent.",
+                     f"{hh:02d}:{mm:02d}", now.strftime("%H:%M"))
+            if mode == "build":
+                write_outbox(today, status="skip", reason="Outside the sending window")
+            return 0
+        if before_close and TradingCalendar().is_trading_day(today):
+            # Test/preview runs during the day: show the newest complete edition (yesterday's).
             today -= timedelta(days=1)
             shifted = True
     setup_logging(today)
