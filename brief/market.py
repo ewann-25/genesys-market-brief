@@ -76,7 +76,42 @@ def _default_history(ticker: str):
     """Daily history for one ticker. Imported lazily so tests don't need network."""
     import yfinance as yf
 
-    return yf.Ticker(ticker).history(period="1mo", interval="1d", auto_adjust=False)
+    t = yf.Ticker(ticker)
+    daily = t.history(period="1mo", interval="1d", auto_adjust=False)
+    try:
+        hourly = t.history(period="10d", interval="1h", auto_adjust=False)
+    except Exception:  # noqa: BLE001 – the gap fill is best-effort
+        return daily
+    return fill_daily_gaps(daily, hourly, ticker)
+
+
+def fill_daily_gaps(daily, hourly, label: str = ""):
+    """Yahoo sometimes drops a whole day from the daily series (e.g. 15 Dec 2026) while the hourly
+    series still has it. Without that row, the next day's change silently covers two sessions.
+    Missing days that fall *between* existing daily rows are filled with that day's last hourly
+    close; nothing is added after the latest daily row."""
+    if daily is None or len(daily) == 0 or hourly is None or len(hourly) == 0 or "Close" not in hourly:
+        return daily
+    import pandas as pd
+
+    have = {ts.date() for ts in daily.index}
+    last_daily = max(have)
+    extra = {}
+    for ts, close in hourly["Close"].items():
+        d = ts.date()
+        if d in have or d >= last_daily or not math.isfinite(float(close)):
+            continue
+        extra[d] = (ts, float(close))  # later bars of the same day win → last hourly close
+    if not extra:
+        return daily
+    tz = daily.index.tz
+    rows = pd.DataFrame(
+        {"Close": [c for _, c in extra.values()]},
+        index=pd.DatetimeIndex([pd.Timestamp(d).tz_localize(tz) if tz else pd.Timestamp(d) for d in extra]),
+    )
+    log.warning("%s: Yahoo's daily data is missing %s – filled from hourly data",
+                label or "ticker", ", ".join(str(d) for d in sorted(extra)))
+    return pd.concat([daily, rows]).sort_index()
 
 
 def _clean_closes(df, before: date) -> list[tuple[date, float]]:
