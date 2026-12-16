@@ -20,11 +20,12 @@ log = logging.getLogger(__name__)
 
 
 def brief_bodies(img_src: str, caption: str, firm_name: str, notes: list[str] | None = None,
-                 greeting: str = "Good morning!") -> tuple[str, str]:
+                 greeting: str = "Good morning!",
+                 intro: str = "Today's brief is attached and ready to forward.") -> tuple[str, str]:
     """Plain-text and HTML bodies of the brief email. img_src is the inline image reference (e.g. a cid: URL)."""
     notes = notes or []
     plain = (
-        f"{greeting} Today's brief is attached and ready to forward.\n\n"
+        f"{greeting} {intro}\n\n"
         "WhatsApp caption (optional, copy & paste):\n"
         f"{caption}\n\n"
         "How to forward: open the attached PNG > Share > WhatsApp.\n"
@@ -40,7 +41,7 @@ def brief_bodies(img_src: str, caption: str, firm_name: str, notes: list[str] | 
 <html><body style="margin:0;padding:0;background:#EEF3F6;">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0B1F33;">
   <p style="font-size:17px;margin:0 0 6px;"><b>{html.escape(greeting)}</b></p>
-  <p style="font-size:15px;margin:0 0 18px;color:#334155;">Today's brief is attached and ready to forward.</p>
+  <p style="font-size:15px;margin:0 0 18px;color:#334155;">{html.escape(intro)}</p>
   <img src="{img_src}" alt="Daily Market Brief" width="528"
        style="width:100%;max-width:528px;height:auto;border-radius:12px;display:block;box-shadow:0 2px 12px rgba(0,0,0,.12);">
   <p style="font-size:13px;color:#64748B;margin:14px 0 4px;">WhatsApp caption (optional – press and hold to copy):</p>
@@ -55,7 +56,8 @@ def brief_bodies(img_src: str, caption: str, firm_name: str, notes: list[str] | 
 
 def build_brief_email(*, sender: str, sender_name: str, to: list[str], cc: list[str], subject: str,
                       image_path: Path, caption: str, firm_name: str, notes: list[str] | None = None,
-                      greeting: str = "Good morning!") -> EmailMessage:
+                      greeting: str = "Good morning!",
+                      intro: str = "Today's brief is attached and ready to forward.") -> EmailMessage:
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = formataddr((sender_name, sender))
@@ -64,7 +66,7 @@ def build_brief_email(*, sender: str, sender_name: str, to: list[str], cc: list[
         msg["Cc"] = ", ".join(cc)
 
     cid = make_msgid(domain="genesys.brief")
-    plain, body = brief_bodies(f"cid:{cid[1:-1]}", caption, firm_name, notes, greeting)
+    plain, body = brief_bodies(f"cid:{cid[1:-1]}", caption, firm_name, notes, greeting, intro)
     msg.set_content(plain)
     msg.add_alternative(body, subtype="html")
 

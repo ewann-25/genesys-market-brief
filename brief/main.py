@@ -25,7 +25,8 @@ from brief.mailer import brief_bodies, build_alert_email, build_brief_email, sen
 from brief.market import MarketDataError, fetch_snapshot
 from brief.news import fetch_headlines
 from brief.render import BriefContent, render_brief, save_png
-from brief.summary import build_caption, build_summary
+from brief.lesson import load_lessons, lesson_for, render_lesson
+from brief.summary import build_caption, build_lesson_caption, build_summary, build_weekly_caption
 from brief.tips import choose_tip, load_state, load_tips, record_tip, save_state
 from brief.trading_calendar import TradingCalendar, now_ist
 
@@ -61,6 +62,8 @@ def parse_args(argv=None):
     ap.add_argument("--scenario", choices=scenarios.SCENARIOS, help="use fake data for an edge case (test/preview only)")
     ap.add_argument("--date", type=date.fromisoformat, help="pretend today is YYYY-MM-DD")
     ap.add_argument("--force", action="store_true", help="run even on a weekend / NSE holiday")
+    ap.add_argument("--edition", choices=("daily", "weekly", "lesson"),
+                    help="force an edition (default: Mon–Fri daily, Sat weekly, Sun lesson)")
     ap.add_argument("--quiet-fail", action="store_true",
                     help="on failure, log it and exit 0 without an alert email (a later scheduled slot retries)")
     return ap.parse_args(argv)
@@ -93,6 +96,14 @@ def housekeeping_notes(cfg: dict, cal: TradingCalendar, today: date) -> list[str
     return notes
 
 
+def pick_edition(cfg: dict, day: date) -> str:
+    """Saturday = Weekly Wrap, Sunday = Money Lesson (when weekend editions are on); otherwise the daily brief."""
+    sched = cfg.get("schedule", {})
+    if sched.get("weekend_editions") and sched.get("send_every_day"):
+        return {5: "weekly", 6: "lesson"}.get(day.weekday(), "daily")
+    return "daily"
+
+
 def outbox_path(day: date):
     return OUTPUT_DIR / f"outbox_{day.isoformat()}.json"
 
@@ -115,8 +126,8 @@ def mark_sent(day: date) -> int:
         print(f"Outbox for {day} has status {box.get('status')!r} – nothing to record.")
         return 1
     tips = {t.id: t for t in load_tips()}
-    save_state(record_tip(load_state(), tips[box["tip_id"]], day))
-    print(f"Recorded tip #{box['tip_id']} as sent on {day}.")
+    save_state(record_tip(load_state(), tips.get(box.get("tip_id")), day, kind=box.get("kind", "daily")))
+    print(f"Recorded {box.get('kind', 'daily')} edition (tip #{box.get('tip_id')}) as sent on {day}.")
     return 0
 
 
@@ -148,8 +159,9 @@ def main(argv=None) -> int:
             today -= timedelta(days=1)
             shifted = True
     setup_logging(today)
-    log.info("=== Daily Market Brief | mode=%s | edition=%s | date=%s%s ===", mode,
-             "evening" if evening else "morning", today.isoformat(),
+    edition = args.edition or pick_edition(cfg, today)
+    log.info("=== Daily Market Brief | mode=%s | %s %s edition | date=%s%s ===", mode,
+             "evening" if evening else "morning", edition, today.isoformat(),
              f" | scenario={args.scenario}" if args.scenario else "")
     if shifted:
         log.info("Today's market close isn't final yet – preparing the edition for %s instead.", today)
@@ -191,53 +203,82 @@ def main(argv=None) -> int:
                  " + --force" if args.force else "")
 
     notes = housekeeping_notes(cfg, cal, today)
+    state = load_state()
     for n in notes:
         log.warning("Housekeeping: %s", n)
 
     try:
-        # 2) Data
-        if args.scenario:
-            snap, headlines = scenarios.build(args.scenario, cfg, today, cal)
-            log.info("Using FAKE data for scenario '%s' (as of %s)", args.scenario, snap.as_of)
-        else:
-            # Evening edition on a trading day: the data MUST be today's close (retries until Yahoo has it).
-            must_be = today if (evening and cal.is_trading_day(today)) else None
-            snap = fetch_snapshot(cfg, today, include_today=evening, expect_as_of=must_be)
-            expected = must_be or cal.previous_trading_day(today)
-            if snap.as_of < expected:
-                lag, d = 0, expected
-                while d > snap.as_of:
-                    d = cal.previous_trading_day(d)
-                    lag += 1
-                if lag > MAX_STALE_TRADING_DAYS:
-                    raise MarketDataError(f"Latest data is from {snap.as_of}, expected {expected} – data looks stale")
-                log.warning("Latest data is from %s (expected %s) – using it and labelling the date.", snap.as_of, expected)
-                notes.append(f"Yahoo's latest close was {snap.as_of}, not {expected} (unscheduled closure or data delay).")
-            headlines = fetch_headlines(cfg)
-        notes.extend(snap.warnings)
-
-        # 3) Words
-        summary = build_summary(snap, today)
-        tips = load_tips()
-        state = load_state()
-        tip = choose_tip(tips, state, today, int(cfg["tips"].get("no_repeat_window", 60)))
-        for label, text in [("summary", summary), ("tip", tip.text)]:
-            issues = screen(text)
-            if issues:
-                raise RuntimeError(f"Compliance screen failed for {label}: {issues} – {text!r}")
-        headlines = [h for h in headlines if not screen(h.text)]
-        log.info("Summary: %s", summary)
-        log.info("Tip #%d (%s): %s", tip.id, tip.topic, tip.text)
-
-        # 4) Image
-        content = BriefContent(brief_date=today, snapshot=snap, summary=summary, tip=tip, headlines=headlines,
-                               closed_note=closed_note(cal, snap.as_of, today))
-        img, _ = render_brief(content, cfg)
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        firm = cfg["firm"]["name"]
+        greeting = "Good evening!" if evening else "Good morning!"
+        tip = None
         suffix = f"_{args.scenario}" if args.scenario else ""
-        img_path = OUTPUT_DIR / f"brief_{today.isoformat()}{suffix}.png"
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+        if edition == "lesson":
+            # ---- Sunday Money Lesson: no market data needed ----
+            lessons, start = load_lessons()
+            lesson, nxt, number = lesson_for(today, lessons, start)
+            for text in [lesson.title, lesson.intro, lesson.example, *lesson.points]:
+                if screen(text):
+                    raise RuntimeError(f"Compliance screen failed for lesson {lesson.id}: {screen(text)} – {text!r}")
+            img = render_lesson(cfg, lesson, nxt, number, today)
+            img_path = OUTPUT_DIR / f"lesson_{today.isoformat()}{suffix}.png"
+            caption = build_lesson_caption(lesson.title, firm)
+            subject = f"📘 Sunday Money Lesson – {today.strftime('%A, %d %b %Y')}"
+            intro = "Today's Sunday Money Lesson is attached and ready to forward."
+            log.info("Lesson %d (#%d): %s", number, lesson.id, lesson.title)
+        else:
+            # ---- Daily brief / Saturday Weekly Wrap ----
+            weekly = edition == "weekly"
+            period = "week" if weekly else "day"
+            if args.scenario:
+                snap, headlines = scenarios.build(args.scenario, cfg, today, cal)
+                snap.period = period
+                log.info("Using FAKE data for scenario '%s' (as of %s)", args.scenario, snap.as_of)
+            else:
+                # Evening edition on a trading day: the data MUST be today's close (retries until Yahoo has it).
+                must_be = today if (evening and cal.is_trading_day(today)) else None
+                snap = fetch_snapshot(cfg, today, include_today=evening, expect_as_of=must_be, period=period)
+                expected = must_be or cal.previous_trading_day(today)
+                if snap.as_of < expected:
+                    lag, d = 0, expected
+                    while d > snap.as_of:
+                        d = cal.previous_trading_day(d)
+                        lag += 1
+                    if lag > MAX_STALE_TRADING_DAYS:
+                        raise MarketDataError(f"Latest data is from {snap.as_of}, expected {expected} – data looks stale")
+                    log.warning("Latest data is from %s (expected %s) – using it and labelling the date.",
+                                snap.as_of, expected)
+                    notes.append(f"Yahoo's latest close was {snap.as_of}, not {expected} "
+                                 "(unscheduled closure or data delay).")
+                headlines = fetch_headlines(cfg)
+            notes.extend(snap.warnings)
+
+            summary = build_summary(snap, today)
+            tip = choose_tip(load_tips(), state, today, int(cfg["tips"].get("no_repeat_window", 60)))
+            for label, text in [("summary", summary), ("tip", tip.text)]:
+                issues = screen(text)
+                if issues:
+                    raise RuntimeError(f"Compliance screen failed for {label}: {issues} – {text!r}")
+            headlines = [h for h in headlines if not screen(h.text)]
+            log.info("Summary: %s", summary)
+            log.info("Tip #%d (%s): %s", tip.id, tip.topic, tip.text)
+
+            content = BriefContent(brief_date=today, snapshot=snap, summary=summary, tip=tip, headlines=headlines,
+                                   closed_note=None if weekly else closed_note(cal, snap.as_of, today),
+                                   edition=edition)
+            img, _ = render_brief(content, cfg)
+            img_path = OUTPUT_DIR / f"{'weekly' if weekly else 'brief'}_{today.isoformat()}{suffix}.png"
+            if weekly:
+                caption = build_weekly_caption(snap, today, firm)
+                subject = f"📊 Weekly Wrap – {today.strftime('%A, %d %b %Y')}"
+                intro = "This week's Weekly Wrap is attached and ready to forward."
+            else:
+                caption = build_caption(snap, today, firm)
+                subject = f"{cfg['email']['subject_prefix']} – {today.strftime('%A, %d %b %Y')}"
+                intro = "Today's brief is attached and ready to forward."
+
         save_png(img, img_path)
-        caption = build_caption(snap, today, cfg["firm"]["name"])
         (OUTPUT_DIR / f"caption_{today.isoformat()}{suffix}.txt").write_text(caption + "\n", encoding="utf-8")
         log.info("Image saved: %s", img_path)
         log.info("Caption (%d words): %s", len(caption.split()), caption)
@@ -246,14 +287,12 @@ def main(argv=None) -> int:
             log.info("Test mode – no email sent.")
             return 0
 
-        subject = f"{cfg['email']['subject_prefix']} – {today.strftime('%A, %d %b %Y')}"
         if mode == "build":
             # Inline image = attachment #0 ("cid:att0" in Gmail-connector terms); attachment #1 is the download copy.
-            plain, html_body = brief_bodies("cid:att0", caption, cfg["firm"]["name"],
-                                            greeting="Good evening!" if evening else "Good morning!")
+            plain, html_body = brief_bodies("cid:att0", caption, firm, greeting=greeting, intro=intro)
             write_outbox(today, status="send", subject=subject, html=html_body, plain=plain, caption=caption,
                          image=str(img_path.resolve()), image_sha256=hashlib.sha256(img_path.read_bytes()).hexdigest(),
-                         image_name=img_path.name, tip_id=tip.id, notes=notes)
+                         image_name=img_path.name, tip_id=tip.id if tip else None, kind=edition, notes=notes)
             log.info("Outbox ready: %s", outbox_path(today))
             return 0
 
@@ -265,13 +304,13 @@ def main(argv=None) -> int:
             to, cc = [secrets.dad_email], ([secrets.my_email] if secrets.my_email else [])
         msg = build_brief_email(sender=secrets.gmail_address, sender_name=cfg["email"]["sender_name"], to=to, cc=cc,
                                 subject=subject, image_path=img_path, caption=caption,
-                                firm_name=cfg["firm"]["name"], notes=notes if mode == "preview" else [],
-                                greeting="Good evening!" if evening else "Good morning!")
+                                firm_name=firm, notes=notes if mode == "preview" else [],
+                                greeting=greeting, intro=intro)
         send(msg, secrets)
 
         if mode == "send":
-            save_state(record_tip(state, tip, today))
-            log.info("Tip history updated.")
+            save_state(record_tip(state, tip, today, kind=edition))
+            log.info("History updated.")
             if notes and secrets.my_email:
                 send(build_alert_email(sender=secrets.gmail_address, to=secrets.my_email,
                                        subject=f"ℹ️ Market Brief sent – {len(notes)} housekeeping note(s)",

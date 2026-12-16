@@ -41,12 +41,28 @@ class Quote:
 
 
 @dataclass
+class Extra:
+    """A tile in the "Beyond the Nifty" strip (VIX, USD/INR, gold, crude, US market)."""
+    name: str
+    value: float
+    prev: float
+    decimals: int = 2
+    neutral: bool = False
+
+    @property
+    def pct(self) -> float:
+        return (self.value / self.prev - 1) * 100.0
+
+
+@dataclass
 class MarketSnapshot:
     as_of: date                                  # the trading day the numbers are from
     indices: list[Quote]                         # Nifty 50, Sensex, Bank Nifty (config order)
     sectors: list[Quote]                         # sector indices that loaded successfully
     trend: list[tuple[date, float]]              # last N Nifty 50 closes, oldest first
     warnings: list[str] = field(default_factory=list)
+    extras: list[Extra] = field(default_factory=list)
+    period: str = "day"                          # "day" = vs previous close; "week" = vs last week's close
 
     @property
     def nifty(self) -> Quote:
@@ -87,6 +103,7 @@ def fetch_snapshot(
     *,
     include_today: bool = False,
     expect_as_of: date | None = None,
+    period: str = "day",
 ) -> MarketSnapshot:
     """Fetch everything with retries. Raises MarketDataError after the last attempt fails.
 
@@ -100,9 +117,11 @@ def fetch_snapshot(
     for attempt in range(1, attempts + 1):
         try:
             log.info("Fetching market data (attempt %d/%d)…", attempt, attempts)
-            snap = _fetch_once(cfg, today + timedelta(days=1) if include_today else today, history_fn)
+            cutoff = today + timedelta(days=1) if include_today else today
+            snap = _fetch_once(cfg, cutoff, history_fn, period)
             if expect_as_of and snap.as_of < expect_as_of:
                 raise MarketDataError(f"closing data for {expect_as_of} is not published yet (latest is {snap.as_of})")
+            snap.extras = fetch_extras(cfg, cutoff, snap.as_of, history_fn, period)
             validate_snapshot(snap, cfg)
             log.info("Market data OK – as of %s", snap.as_of.isoformat())
             return snap
@@ -115,16 +134,37 @@ def fetch_snapshot(
     raise MarketDataError(f"Market data failed after {attempts} attempts. Last error: {last_err}")
 
 
-def _fetch_once(cfg: dict[str, Any], today: date, history_fn) -> MarketSnapshot:
+def week_start(d: date) -> date:
+    return d - timedelta(days=d.weekday())
+
+
+def _prev_close(closes: list[tuple[date, float]], as_of: date, period: str) -> float | None:
+    """Previous session's close (day) or the last close before this week started (week)."""
+    if period == "week":
+        before = [c for d, c in closes if d < week_start(as_of)]
+        return before[-1] if before else None
+    return closes[-2][1] if len(closes) >= 2 else None
+
+
+def _fetch_once(cfg: dict[str, Any], today: date, history_fn, period: str = "day") -> MarketSnapshot:
     """`today` here is the cut-off: only bars dated strictly before it are used."""
     mcfg = cfg["market"]
     warnings: list[str] = []
 
-    # --- main indices (all required) ---
+    # --- main indices (required unless marked optional) ---
     index_series: list[tuple[dict, list[tuple[date, float]]]] = []
     for item in mcfg["indices"]:
-        closes = _clean_closes(history_fn(item["ticker"]), before=today)
+        try:
+            closes = _clean_closes(history_fn(item["ticker"]), before=today)
+        except Exception as exc:  # noqa: BLE001
+            if item.get("optional"):
+                warnings.append(f"{item['name']} skipped: {exc}")
+                continue
+            raise
         if len(closes) < 2:
+            if item.get("optional"):
+                warnings.append(f"{item['name']} ({item['ticker']}) skipped: no recent data")
+                continue
             raise MarketDataError(f"{item['name']} ({item['ticker']}): no recent data returned")
         index_series.append((item, closes))
 
@@ -132,11 +172,15 @@ def _fetch_once(cfg: dict[str, Any], today: date, history_fn) -> MarketSnapshot:
     as_of = index_series[0][1][-1][0]
     indices: list[Quote] = []
     for item, closes in index_series:
-        if closes[-1][0] != as_of:
+        prev = _prev_close(closes, as_of, period)
+        if closes[-1][0] != as_of or prev is None:
+            if item.get("optional"):
+                warnings.append(f"{item['name']} skipped: no data for {as_of}")
+                continue
             raise MarketDataError(
                 f"{item['name']} latest close is {closes[-1][0]}, but Nifty 50's is {as_of} – data not in sync yet"
             )
-        indices.append(Quote(item["name"], item["ticker"], closes[-1][1], closes[-2][1], as_of))
+        indices.append(Quote(item["name"], item["ticker"], closes[-1][1], prev, as_of))
 
     # --- sectors (optional individually, but need a minimum count) ---
     sectors: list[Quote] = []
@@ -146,18 +190,44 @@ def _fetch_once(cfg: dict[str, Any], today: date, history_fn) -> MarketSnapshot:
         except Exception as exc:  # noqa: BLE001
             warnings.append(f"Sector {item['name']} skipped: {exc}")
             continue
-        if len(closes) < 2 or closes[-1][0] != as_of:
+        prev = _prev_close(closes, as_of, period) if closes else None
+        if len(closes) < 2 or closes[-1][0] != as_of or prev is None:
             warnings.append(f"Sector {item['name']} ({item['ticker']}) skipped: no data for {as_of}")
             continue
-        sectors.append(Quote(item["name"], item["ticker"], closes[-1][1], closes[-2][1], as_of))
+        sectors.append(Quote(item["name"], item["ticker"], closes[-1][1], prev, as_of))
 
-    # --- 5-day trend ---
-    n = int(mcfg.get("trend_days", 5))
-    trend = index_series[0][1][-n:]
+    # --- trend: last N closes (day) or last week's close + this week's sessions (week) ---
+    nifty = index_series[0][1]
+    if period == "week":
+        last_week = [x for x in nifty if x[0] < week_start(as_of)][-1:]
+        trend = last_week + [x for x in nifty if x[0] >= week_start(as_of)]
+    else:
+        trend = nifty[-int(mcfg.get("trend_days", 5)):]
 
     for w in warnings:
         log.warning(w)
-    return MarketSnapshot(as_of=as_of, indices=indices, sectors=sectors, trend=trend, warnings=warnings)
+    return MarketSnapshot(as_of=as_of, indices=indices, sectors=sectors, trend=trend, warnings=warnings,
+                          period=period)
+
+
+def fetch_extras(cfg: dict[str, Any], cutoff: date, as_of: date, history_fn, period: str = "day") -> list[Extra]:
+    """Tiles for the "Beyond the Nifty" strip. Never raises: a tile that fails is simply left out,
+    and the whole strip is hidden if fewer than 3 load."""
+    out: list[Extra] = []
+    limit = 40.0 if period == "week" else 25.0
+    for item in cfg["market"].get("extras", []):
+        try:
+            closes = _clean_closes(history_fn(item["ticker"]), before=cutoff)
+            prev = _prev_close(closes, as_of if period == "week" else closes[-1][0], period) if closes else None
+            if not closes or prev is None:
+                raise ValueError("no recent data")
+            e = Extra(item["name"], closes[-1][1], prev, int(item.get("decimals", 2)), bool(item.get("neutral")))
+            if not (math.isfinite(e.pct) and abs(e.pct) < limit):
+                raise ValueError(f"implausible move {e.pct:.1f}%")
+            out.append(e)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Strip tile %s skipped: %s", item["name"], exc)
+    return out if len(out) >= 3 else []
 
 
 # ----------------------------------------------------------------------
@@ -175,7 +245,9 @@ def _check_quote(q: Quote) -> None:
 
 def validate_snapshot(snap: MarketSnapshot, cfg: dict[str, Any]) -> None:
     mcfg = cfg["market"]
-    if len(snap.indices) != len(mcfg["indices"]):
+    required = [i for i in mcfg["indices"] if not i.get("optional")]
+    have = {q.ticker for q in snap.indices}
+    if any(i["ticker"] not in have for i in required):
         raise MarketDataError("One or more main indices are missing")
     for q in snap.indices:
         _check_quote(q)
@@ -183,7 +255,7 @@ def validate_snapshot(snap: MarketSnapshot, cfg: dict[str, Any]) -> None:
         _check_quote(q)
     if len(snap.sectors) < int(mcfg.get("min_sectors", 4)):
         raise MarketDataError(f"Only {len(snap.sectors)} sector indices loaded (need {mcfg.get('min_sectors', 4)})")
-    n = int(mcfg.get("trend_days", 5))
+    n = int(mcfg.get("trend_days", 5)) if snap.period == "day" else 2
     if len(snap.trend) < n:
         raise MarketDataError(f"Trend chart needs {n} Nifty closes, got {len(snap.trend)}")
     if any((not math.isfinite(v)) or v <= 0 for _, v in snap.trend):

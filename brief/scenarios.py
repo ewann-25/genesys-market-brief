@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from brief.market import MarketSnapshot, Quote
+from brief.market import Extra, MarketSnapshot, Quote
 from brief.news import Headline
 from brief.trading_calendar import TradingCalendar
 
@@ -19,7 +19,9 @@ _MOVES = {
     "stress":   (-1.27, [-11.92, 13.40, -0.01, 0.00, -2.22, 9.99]),
 }
 
-_BASE = {"Nifty 50": 25800.60, "Sensex": 83919.71, "Bank Nifty": 64635.20}
+_BASE = {"Nifty 50": 25800.60, "Sensex": 83919.71, "Bank Nifty": 64635.20, "Midcap 150": 22725.30,
+         "Smallcap 250": 18051.10}
+_EXTRA_BASE = {"India VIX": 15.31, "USD / INR": 92.87, "Gold $/oz": 3776.8, "Brent $": 90.62, "US S&P 500": 6874.2}
 _SECTOR_BASE = {"IT": 31322.65, "Pharma": 28386.90, "Auto": 28787.65, "FMCG": 48535.70, "Metal": 12271.10,
                 "Realty": 938.90}
 
@@ -71,7 +73,13 @@ def build(name: str, cfg: dict, today: date, cal: TradingCalendar) -> tuple[Mark
     trend = list(zip(days, closes[-n:]))
 
     headlines = [] if name == "rss_fail" else _HEADLINES.get(name, _HEADLINES["default"])
-    snap = MarketSnapshot(as_of=as_of, indices=indices, sectors=sectors, trend=trend)
+    extras = []
+    for k, item in enumerate(cfg["market"].get("extras", [])):
+        v = _EXTRA_BASE.get(item["name"], 100.0)
+        move = (-pct * 4 if item.get("neutral") else pct * (0.3 + 0.2 * k)) if name != "stress" else 9.87 * (-1) ** k
+        extras.append(Extra(item["name"], v, v / (1 + move / 100), int(item.get("decimals", 2)),
+                            bool(item.get("neutral"))))
+    snap = MarketSnapshot(as_of=as_of, indices=indices, sectors=sectors, trend=trend, extras=extras)
     return snap, list(headlines)
 
 

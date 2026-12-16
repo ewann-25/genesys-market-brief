@@ -92,6 +92,11 @@ class BriefContent:
     tip: Tip
     headlines: list[Headline] = field(default_factory=list)
     closed_note: str | None = None      # e.g. "Markets were closed on Tue, 24 Nov (Guru Nanak Jayanti)"
+    edition: str = "daily"              # "daily" or "weekly" (Saturday Weekly Wrap)
+
+    @property
+    def weekly(self) -> bool:
+        return self.edition == "weekly"
 
 
 # ----------------------------------------------------------------------
@@ -332,25 +337,26 @@ def sec_header(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
         firm = p.cfg["firm"]["name"].upper()
         f_firm = p.fit_font(firm, "semibold", 18, avail - len(firm) * 2.2)
         p.text(tx, y + 27, firm, f_firm, (*p.c["accent"], 255), tracking=2.2)
-        p.text(tx, y + 71, "Daily Market Brief", p.fit_font("Daily Market Brief", "d_bold", 46, avail),
-               (*p.c["text"], 255))
+        title = "Weekly Wrap" if c.weekly else "Daily Market Brief"
+        p.text(tx, y + 71, title, p.fit_font(title, "d_bold", 46, avail), (*p.c["text"], 255))
     return logo
 
 
 def sec_asof(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
     as_of = c.snapshot.as_of.strftime("%a, %d %b %Y").upper().replace(" 0", " ")
+    label = f"{'Week ending' if c.weekly else 'Market close'} · {as_of}"
     h = 34
     note_font = p.font("medium", 17)
     note_inline = False
     if c.closed_note:
-        lw = p.width(f"MARKET CLOSE · {as_of}", p.font("semibold", LABEL_SIZE), LABEL_TRACK)
+        lw = p.width(label.upper(), p.font("semibold", LABEL_SIZE), LABEL_TRACK)
         note_inline = lw + 30 + p.width(c.closed_note, note_font) <= CW
         if not note_inline:
             h += 26
     if draw:
         p.line([(M, y), (W - M, y)], fill=(255, 255, 255, 28), width=1)
         p.circle(M + 4, y + 27, 4, fill=(*p.c["accent"], 255))
-        _label(p, M + 17, y + 33.5, f"Market close · {as_of}", draw)
+        _label(p, M + 17, y + 33.5, label, draw)
         if c.closed_note:
             if note_inline:
                 p.text(W - M, y + 33, c.closed_note, note_font, (253, 224, 71, 235), anchor="r")
@@ -366,15 +372,19 @@ def _change_pill(p: Painter, x: float, y: float, q: Quote, draw: bool, size: flo
     f = p.font("bold", size)
     label = f"{q.pct:+.2f}%".replace("-", "−")
     tw = p.width(label, f)
-    w = 14 + 13 + 7 + tw + 14
+    k = size / 19                                   # everything scales with the font size
+    w = (14 + 13 + 7 + 14) * k + tw
     if draw:
-        p.rrect((x, y, x + w, y + 34), 17, fill=(*col, 40))
-        p.triangle(x + 14 + 6.5, y + 17, 12.5, up, (*col, 255))
-        p.text(x + 14 + 13 + 7, y + 24.5, label, f, (*col, 255))
+        ph = 34 * k
+        p.rrect((x, y, x + w, y + ph), ph / 2, fill=(*col, 40))
+        p.triangle(x + 20.5 * k, y + ph / 2, 12.5 * k, up, (*col, 255))
+        p.text(x + 34 * k, y + 24.5 * k, label, f, (*col, 255))
     return w
 
 
 def sec_cards(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
+    if len(c.snapshot.indices) > 3:
+        return _sec_cards_compact(p, y, c, draw)
     h, gap = 158, 18
     cw = (CW - 2 * gap) / 3
     if draw:
@@ -392,6 +402,53 @@ def sec_cards(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
     return h
 
 
+def _sec_cards_compact(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
+    """One row of up to 5 smaller cards: Nifty 50, Sensex, Bank Nifty, Midcap 150, Smallcap 250."""
+    qs = c.snapshot.indices
+    h, gap = 122, 12
+    n = len(qs)
+    cw = (CW - (n - 1) * gap) / n
+    if draw:
+        for i, q in enumerate(qs):
+            x = M + i * (cw + gap)
+            p.rrect((x, y, x + cw, y + h), 18, fill=(255, 255, 255, 16), outline=(255, 255, 255, 30), width=1)
+            pad = 16
+            p.text(x + pad, y + 30, q.name, p.fit_font(q.name, "semibold", 18, cw - 2 * pad), (*p.c["muted"], 255))
+            val = fmt_inr_number(q.close)
+            p.text(x + pad, y + 68, val, p.fit_font(val, "d_bold", 31, cw - 2 * pad), (*p.c["text"], 255))
+            _change_pill(p, x + pad - 2, y + 81, q, draw, size=15.5)
+    return h
+
+
+def sec_strip(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
+    """'Beyond the Nifty': India VIX, USD/INR, gold, crude, US market."""
+    extras = c.snapshot.extras
+    if not extras:
+        return 0
+    tile_h, gap = 72, 10
+    h = 28 + tile_h
+    if not draw:
+        return h
+    _label(p, M, y + 14, "Beyond the Nifty" + (" · this week" if c.weekly else ""), draw)
+    n = len(extras)
+    tw = (CW - (n - 1) * gap) / n
+    for i, e in enumerate(extras):
+        x, ty = M + i * (tw + gap), y + 28
+        p.rrect((x, ty, x + tw, ty + tile_h), 14, fill=(255, 255, 255, 12), outline=(255, 255, 255, 28), width=1)
+        p.text(x + tw / 2, ty + 21, e.name, p.fit_font(e.name, "medium", 16, tw - 12), (*p.c["muted"], 255), anchor="m")
+        val = fmt_inr_number(e.value, e.decimals)
+        p.text(x + tw / 2, ty + 45, val, p.fit_font(val, "d_bold", 23, tw - 14), (*p.c["text"], 255), anchor="m")
+        up = e.pct >= 0
+        col = p.c["muted"] if e.neutral else (p.c["up"] if up else p.c["down"])
+        t = f"{e.pct:+.2f}%".replace("-", "−")
+        f = p.font("semibold", 16)
+        w2 = p.width(t, f) + 15
+        sx = x + (tw - w2) / 2
+        p.triangle(sx + 5, ty + 59, 9.5, up, (*col, 255))
+        p.text(sx + 15, ty + 64.5, t, f, (*col, 255))
+    return h
+
+
 def sec_chart(p: Painter, y: float, c: BriefContent, draw: bool, chart_h: float) -> float:
     pad = 26
     head = 58
@@ -404,14 +461,15 @@ def sec_chart(p: Painter, y: float, c: BriefContent, draw: bool, chart_h: float)
     p.rrect((M, y, W - M, y + total), 22, fill=(255, 255, 255, 16), outline=(255, 255, 255, 30), width=1)
     p.text(M + pad, y + 40, "Nifty 50", p.font("semibold", 21), (*p.c["text"], 255))
     nw = p.width("Nifty 50", p.font("semibold", 21))
-    p.text(M + pad + nw + 10, y + 40, f"· {len(values)}-day trend", p.font("medium", 20.5), (*p.c["muted"], 255))
+    trend_label = "· this week" if c.weekly else f"· {len(values)}-day trend"
+    p.text(M + pad + nw + 10, y + 40, trend_label, p.font("medium", 20.5), (*p.c["muted"], 255))
     chg = (values[-1] / values[0] - 1) * 100
     up = chg >= 0
     col = p.c["up"] if up else p.c["down"]
     txt = f"{chg:+.2f}%".replace("-", "−")
     f = p.font("bold", 20)
     tw = p.width(txt, f)
-    sub = f"{len(values)}-day change"
+    sub = "Weekly change" if c.weekly else f"{len(values)}-day change"
     sw = p.width(sub, p.font("medium", 18))
     rx = W - M - pad
     p.text(rx, y + 40, txt, f, (*col, 255), anchor="r")
@@ -493,11 +551,11 @@ def _tile_color(p: Painter, pct: float) -> tuple:
 
 
 def sec_sectors(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
-    tile_h, gap = 86, 12
+    tile_h, gap = 80, 12
     h = 28 + tile_h
     if not draw:
         return h
-    _label(p, M, y + 14, "Sector performance", draw)
+    _label(p, M, y + 14, "Sector performance" + (" · this week" if c.weekly else ""), draw)
     secs = c.snapshot.sectors
     n = len(secs)
     tw = (CW - (n - 1) * gap) / n
@@ -505,9 +563,9 @@ def sec_sectors(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
         x = M + i * (tw + gap)
         ty = y + 28
         p.rrect((x, ty, x + tw, ty + tile_h), 16, fill=(*_tile_color(p, q.pct), 255))
-        p.text(x + tw / 2, ty + 34, q.name, p.fit_font(q.name, "medium", 19, tw - 16), (255, 255, 255, 225), anchor="m")
+        p.text(x + tw / 2, ty + 31, q.name, p.fit_font(q.name, "medium", 19, tw - 16), (255, 255, 255, 225), anchor="m")
         pct = f"{q.pct:+.2f}%".replace("-", "−")
-        p.text(x + tw / 2, ty + 68, pct, p.fit_font(pct, "d_bold", 26, tw - 16), (255, 255, 255, 255), anchor="m")
+        p.text(x + tw / 2, ty + 64, pct, p.fit_font(pct, "d_bold", 26, tw - 16), (255, 255, 255, 255), anchor="m")
     return h
 
 
@@ -575,7 +633,8 @@ def sec_tip(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
                          edge=p.c["accent"], edge_w=8)
         p.bulb_icon(M + pad + icon / 2, y + pad + icon / 2, icon / 2, bg=(*p.c["accent"], 46),
                     ink=(*ink, 255), glass=(245, 158, 11, 255))
-        p.text(tx, y + pad + 16, "MONEY TIP OF THE DAY", p.font("bold", LABEL_SIZE), (*deep, 255),
+        p.text(tx, y + pad + 16, "MONEY TIP OF THE WEEK" if c.weekly else "MONEY TIP OF THE DAY",
+               p.font("bold", LABEL_SIZE), (*deep, 255),
                tracking=LABEL_TRACK)
         base = y + pad + 22 + 16 + TIP_SIZE * 0.95
         for i, ln in enumerate(lines):
@@ -597,7 +656,12 @@ def sec_footer(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
     reg = firm.get("registration_line", "").strip()
     disc_lines = p.wrap(DISCLAIMER, f_disc, CW)
     srcs = sorted({h.source for h in c.headlines})
-    data_line = "Index data: NSE & BSE via Yahoo Finance" + (f"  ·  Headlines: {', '.join(srcs)}" if srcs else "")
+    data_line = getattr(c, "data_line", None)
+    if data_line is None:
+        has_global = bool(getattr(c, "snapshot", None) and c.snapshot.extras)
+        data_line = (("Market data: NSE, BSE & global markets via Yahoo Finance" if has_global
+                      else "Index data: NSE & BSE via Yahoo Finance")
+                     + (f"  ·  Headlines: {', '.join(srcs)}" if srcs else ""))
 
     yy = y + 20                       # divider + space
     yy += 19                          # name baseline
@@ -625,14 +689,15 @@ def sec_footer(p: Painter, y: float, c: BriefContent, draw: bool) -> float:
             p.text(M, reg_base, reg, p.font("medium", 15), (*p.c["muted"], 255))
         for i, ln in enumerate(disc_lines):
             p.text(M, disc_base + i * FOOT_DISC_LH, ln, f_disc, (*p.c["muted"], 235))
-        p.text(M, data_base, data_line, p.fit_font(data_line, "regular", 13.5, CW), (*p.c["muted"], 175))
+        if data_line:
+            p.text(M, data_base, data_line, p.fit_font(data_line, "regular", 13.5, CW), (*p.c["muted"], 175))
     return h
 
 
 # ----------------------------------------------------------------------
 # Page assembly
 # ----------------------------------------------------------------------
-CHART_MIN, CHART_PREF, CHART_MAX = 110, 140, 220
+CHART_MIN, CHART_PREF, CHART_MAX = 100, 140, 220
 GAP_MIN, GAP_PREF, GAP_MAX = 14, 20, 36
 
 
@@ -641,6 +706,10 @@ def _measure(p: Painter, c: BriefContent, chart_h: float) -> list[tuple[str, flo
         ("header", sec_header(p, 0, c, False)),
         ("asof", sec_asof(p, 0, c, False)),
         ("cards", sec_cards(p, 0, c, False)),
+    ]
+    if sec_strip(p, 0, c, False):
+        parts.append(("strip", sec_strip(p, 0, c, False)))
+    parts += [
         ("chart", sec_chart(p, 0, c, False, chart_h)),
         ("sectors", sec_sectors(p, 0, c, False)),
         ("summary", sec_summary(p, 0, c, False)),
@@ -669,6 +738,8 @@ def render_brief(c: BriefContent, cfg: dict[str, Any]) -> tuple[Image.Image, Pai
         spare = avail - fixed - n_gaps * GAP_PREF
         if spare >= CHART_MIN - CHART_PREF:
             break
+        if avail - fixed - n_gaps * GAP_MIN >= CHART_MIN - CHART_PREF:
+            break                                   # fits with tighter gaps – keep every headline
         if headlines:
             log.warning("Layout: dropping a headline to fit")
             headlines = headlines[:-1]
@@ -691,6 +762,7 @@ def render_brief(c: BriefContent, cfg: dict[str, Any]) -> tuple[Image.Image, Pai
             "header": lambda yy: sec_header(p, yy, c, True),
             "asof": lambda yy: sec_asof(p, yy, c, True),
             "cards": lambda yy: sec_cards(p, yy, c, True),
+            "strip": lambda yy: sec_strip(p, yy, c, True),
             "chart": lambda yy: sec_chart(p, yy, c, True, chart_h),
             "sectors": lambda yy: sec_sectors(p, yy, c, True),
             "summary": lambda yy: sec_summary(p, yy, c, True),

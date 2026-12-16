@@ -54,12 +54,13 @@ def choose_tip(tips: list[Tip], state: dict, day: date, window: int = 60) -> Tip
 
     # Re-run on the same day: reuse that day's tip.
     for h in reversed(history):
-        if h["date"] == day.isoformat() and h["tip_id"] in by_id:
+        if h["date"] == day.isoformat() and h.get("tip_id") in by_id:
             return by_id[h["tip_id"]]
 
-    recent = {h["tip_id"] for h in history[-window:]}
+    tipped = [h for h in history if h.get("tip_id") is not None]   # Sunday lessons carry no tip
+    recent = {h["tip_id"] for h in tipped[-window:]}
     order = [t.id for t in tips]
-    last_id = history[-1]["tip_id"] if history else None
+    last_id = tipped[-1]["tip_id"] if tipped else None
     start = (order.index(last_id) + 1) if last_id in order else 0
 
     # Next tip in the cycle that hasn't been used recently.
@@ -69,11 +70,15 @@ def choose_tip(tips: list[Tip], state: dict, day: date, window: int = 60) -> Tip
             return by_id[tid]
 
     # Fewer tips than the window (someone deleted tips): fall back to least-recently-used.
-    last_used = {h["tip_id"]: i for i, h in enumerate(history)}
+    last_used = {h["tip_id"]: i for i, h in enumerate(tipped)}
     return min(tips, key=lambda t: last_used.get(t.id, -1))
 
 
-def record_tip(state: dict, tip: Tip, day: date) -> dict:
+def record_tip(state: dict, tip: Tip | None, day: date, kind: str = "daily") -> dict:
+    """Mark `day` as sent. tip is None for editions without a tip (Sunday Money Lesson)."""
     history = [h for h in state.get("history", []) if h["date"] != day.isoformat()]
-    history.append({"date": day.isoformat(), "tip_id": tip.id})
+    entry = {"date": day.isoformat(), "tip_id": tip.id if tip else None}
+    if kind != "daily":
+        entry["kind"] = kind
+    history.append(entry)
     return {**state, "history": history}
