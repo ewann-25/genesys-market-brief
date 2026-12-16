@@ -222,3 +222,27 @@ def test_weekly_templates_compliant_and_used(fast_cfg):
     snap.period = "week"
     assert "week" in S.build_summary(snap, date(2026, 11, 21)).lower()
     assert len(S.build_weekly_caption(snap, date(2026, 11, 21), "Genesys Ventures LLP").split()) < 40
+
+
+def test_fill_daily_gaps_uses_last_hourly_close_for_missing_day():
+    import pandas as pd
+    from brief.market import fill_daily_gaps
+
+    tz = "Asia/Kolkata"
+    daily = pd.DataFrame({"Close": [100.0, 103.0]},
+                         index=pd.DatetimeIndex([pd.Timestamp("2026-12-14", tz=tz), pd.Timestamp("2026-12-16", tz=tz)]))
+    hourly = pd.DataFrame({"Close": [101.0, 102.0, 104.0]},
+                          index=pd.DatetimeIndex([pd.Timestamp("2026-12-15 10:15", tz=tz),
+                                                  pd.Timestamp("2026-12-15 15:15", tz=tz),
+                                                  pd.Timestamp("2026-12-17 10:15", tz=tz)]))
+    out = fill_daily_gaps(daily, hourly, "^NSEI")
+    closes = {ts.date().isoformat(): c for ts, c in out["Close"].items()}
+    assert closes == {"2026-12-14": 100.0, "2026-12-15": 102.0, "2026-12-16": 103.0}  # 17th not added
+
+
+def test_fill_daily_gaps_noop_when_nothing_missing():
+    import pandas as pd
+    from brief.market import fill_daily_gaps
+
+    daily = pd.DataFrame({"Close": [1.0, 2.0]}, index=pd.to_datetime(["2026-12-14", "2026-12-15"]))
+    assert fill_daily_gaps(daily, daily, "x") is daily
