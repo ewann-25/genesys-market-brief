@@ -1,0 +1,336 @@
+{
+  "_readme": "Sunday Money Lessons, shown in order (one per Sunday, then repeating). Educational only - no buy/sell calls, return promises or named schemes. Keep intro <= 45 words, points <= 14 words, example <= 40 words.",
+  "start_sunday": "2026-12-20",
+  "lessons": [
+    {
+      "id": 1,
+      "title": "The power of compounding",
+      "intro": "Compounding means your money earns returns, and those returns then earn returns of their own. Over long periods, this snowball effect does much of the work.",
+      "points": [
+        "Time matters more than the starting amount.",
+        "Reinvesting earnings keeps the snowball growing.",
+        "Interrupting it early costs the most growth."
+      ],
+      "example": "Rule of 72: divide 72 by an assumed yearly rate to estimate how long money takes to double. At an assumed 8% a year, that is about 9 years."
+    },
+    {
+      "id": 2,
+      "title": "How a SIP works",
+      "intro": "A Systematic Investment Plan (SIP) invests a fixed amount in a mutual fund at regular intervals, usually every month, so investing becomes a habit rather than a decision.",
+      "points": [
+        "You choose the amount and the date.",
+        "Money is invested automatically from your bank account.",
+        "You can increase, pause or stop it."
+      ],
+      "example": "₹5,000 on the 5th of every month means ₹60,000 invested in a year, without having to decide when to invest."
+    },
+    {
+      "id": 3,
+      "title": "Rupee cost averaging",
+      "intro": "Because a SIP invests the same amount every month, it gets more units when prices are low and fewer when prices are high. Over time, this averages out your purchase cost.",
+      "points": [
+        "It removes the need to time the market.",
+        "Market dips can work in a regular investor's favour.",
+        "It works best over longer periods."
+      ],
+      "example": "₹1,000 gets 10 units at ₹100, but 12.5 units at ₹80. The same amount gets more units when prices fall."
+    },
+    {
+      "id": 4,
+      "title": "Your emergency fund comes first",
+      "intro": "An emergency fund is money kept aside for the unexpected: a job loss, a medical bill, an urgent repair. It protects your long-term investments from being sold at the wrong time.",
+      "points": [
+        "Aim for at least six months of essential expenses.",
+        "Keep it safe and easy to access.",
+        "Refill it promptly after using it."
+      ],
+      "example": "If your essential monthly expenses are ₹40,000, a six-month emergency fund would be ₹2,40,000."
+    },
+    {
+      "id": 5,
+      "title": "Inflation: the silent tax on savings",
+      "intro": "Inflation means prices rise over time, so the same money stretches less far each year. Money that grows slower than inflation is quietly losing value.",
+      "points": [
+        "Compare returns after inflation, not before.",
+        "Long-term goals need to beat inflation.",
+        "Education and healthcare costs often rise faster."
+      ],
+      "example": "At an assumed 6% inflation, something costing ₹1 lakh today would cost about ₹1.8 lakh in 10 years."
+    },
+    {
+      "id": 6,
+      "title": "Asset allocation: your investment mix",
+      "intro": "Asset allocation is how your money is divided between asset classes such as equity, debt and gold. This mix shapes both your potential growth and the ups and downs you experience.",
+      "points": [
+        "Equity: higher growth potential, more volatility.",
+        "Debt: steadier, lower volatility.",
+        "Gold: often behaves differently from shares."
+      ],
+      "example": "A long-term goal and a goal two years away usually need very different mixes, even for the same person."
+    },
+    {
+      "id": 7,
+      "title": "Diversification explained",
+      "intro": "Diversification means spreading money across different investments so that one poor performer does not sink your whole portfolio.",
+      "points": [
+        "Spread across asset classes, not just funds.",
+        "Too many similar funds is not diversification.",
+        "It reduces risk, but does not remove it."
+      ],
+      "example": "Holding five funds that all own the same large companies is less diversified than it looks."
+    },
+    {
+      "id": 8,
+      "title": "Understanding your risk profile",
+      "intro": "Your risk profile describes how much fluctuation you can handle, both financially and emotionally. Investing beyond it often leads to panic decisions at the worst time.",
+      "points": [
+        "Consider your age, income stability and goals.",
+        "Ask how you would react to a 20% fall.",
+        "Your profile can change over time."
+      ],
+      "example": "Two people with the same income can have very different risk profiles, depending on their responsibilities and temperament."
+    },
+    {
+      "id": 9,
+      "title": "Goal-based investing",
+      "intro": "Instead of investing randomly, link every investment to a specific goal with an amount and a date. Goals make it easier to choose the right investment and to stay on track.",
+      "points": [
+        "Write down each goal, amount and deadline.",
+        "Match the investment to the time horizon.",
+        "Track progress once a year."
+      ],
+      "example": "Goal: ₹10 lakh for a child's college in 12 years. The goal itself guides how much to invest, and where."
+    },
+    {
+      "id": 10,
+      "title": "Term insurance basics",
+      "intro": "Term insurance protects your family's finances if something happens to you. A pure term plan pays the agreed cover amount to your nominee if you pass away during the policy term.",
+      "points": [
+        "It offers high cover at a relatively low cost.",
+        "Pure term plans have no maturity payout.",
+        "Cover should match your family's needs."
+      ],
+      "example": "A common starting point is cover of 10 to 15 times your annual income. Your advisor can help find the right figure."
+    },
+    {
+      "id": 11,
+      "title": "Health insurance basics",
+      "intro": "Health insurance pays for hospital treatment, so a medical emergency does not wipe out your savings. Medical costs can be large and sudden, which makes this protection essential.",
+      "points": [
+        "Check waiting periods and exclusions.",
+        "Cashless treatment works at network hospitals.",
+        "Review cover as your family grows."
+      ],
+      "example": "Even one hospital stay can cost lakhs. Insurance turns that uncertain cost into a predictable yearly premium."
+    },
+    {
+      "id": 12,
+      "title": "What NAV really means",
+      "intro": "NAV (Net Asset Value) is the price of one unit of a mutual fund, calculated at the end of each trading day. A low NAV does not make a fund cheap, and a high NAV does not make it expensive.",
+      "points": [
+        "NAV reflects the value of the fund's holdings.",
+        "What matters is how the holdings perform.",
+        "Compare funds on quality, not NAV."
+      ],
+      "example": "If two funds' holdings both rise 10%, both NAVs rise 10%, whether the NAV is ₹20 or ₹200."
+    },
+    {
+      "id": 13,
+      "title": "Expense ratio: the cost of a fund",
+      "intro": "The expense ratio is the yearly fee a mutual fund charges to manage your money, shown as a percentage of your investment. It is deducted from the fund's value every day.",
+      "points": [
+        "Small differences add up over many years.",
+        "It is already reflected in the NAV.",
+        "Check it when comparing similar funds."
+      ],
+      "example": "On ₹10 lakh, a 1% expense ratio is about ₹10,000 a year in costs."
+    },
+    {
+      "id": 14,
+      "title": "SIP or lump sum?",
+      "intro": "A lump sum invests a large amount at once; a SIP spreads investing over time. Both have a place, and the right choice depends on your cash flow and comfort with timing.",
+      "points": [
+        "SIPs suit regular income and build discipline.",
+        "Lump sums suit money already available.",
+        "Spreading a lump sum over months is also an option."
+      ],
+      "example": "A bonus received today could be invested at once or in parts over the coming months, depending on your plan."
+    },
+    {
+      "id": 15,
+      "title": "Staying invested through volatility",
+      "intro": "Markets rise and fall, sometimes sharply. Short-term falls are a normal part of investing for long-term goals, and reacting emotionally often does more harm than the fall itself.",
+      "points": [
+        "Volatility is the price of growth potential.",
+        "Selling in panic can lock in losses.",
+        "Review your plan, not daily prices."
+      ],
+      "example": "Indian markets have seen many sharp falls over the years. Past performance does not guarantee future results, which is why a plan matters."
+    },
+    {
+      "id": 16,
+      "title": "Rebalancing your portfolio",
+      "intro": "Over time, some investments grow faster than others and your mix drifts away from your plan. Rebalancing brings it back to the intended balance.",
+      "points": [
+        "Review your mix once a year.",
+        "Rebalance when it drifts meaningfully.",
+        "Consider tax and exit loads first."
+      ],
+      "example": "If your plan is 60% equity but strong markets push it to 75%, rebalancing brings it back towards 60%."
+    },
+    {
+      "id": 17,
+      "title": "Index funds and active funds",
+      "intro": "An index fund simply tracks a market index such as the Nifty 50. An active fund's manager selects investments aiming to do better than its benchmark. Each approach has its own trade-offs.",
+      "points": [
+        "Index funds usually have lower costs.",
+        "Active funds rely on the manager's choices.",
+        "Both carry market risk."
+      ],
+      "example": "Understanding the difference helps you ask the right questions when choosing with your advisor."
+    },
+    {
+      "id": 18,
+      "title": "Large, mid and small cap explained",
+      "intro": "SEBI groups companies by size. Large caps are the 100 largest listed companies, mid caps are the next 150, and small caps are those ranked 251 and below by market value.",
+      "points": [
+        "Larger companies tend to be more stable.",
+        "Mid and small caps can be more volatile.",
+        "The Midcap 150 and Smallcap 250 indices track these groups."
+      ],
+      "example": "That is why our daily brief now shows Nifty Midcap 150 and Nifty Smallcap 250 alongside the Nifty 50."
+    },
+    {
+      "id": 19,
+      "title": "Debt funds and interest rates",
+      "intro": "Debt funds invest in bonds and similar instruments. When interest rates rise, existing bond prices generally fall, and when rates fall, bond prices generally rise.",
+      "points": [
+        "Longer-term bonds react more to rate changes.",
+        "Debt funds are not the same as fixed deposits.",
+        "Match the fund's duration to your timeline."
+      ],
+      "example": "This is why RBI policy decisions matter to debt fund investors, not just to borrowers."
+    },
+    {
+      "id": 20,
+      "title": "Why liquidity matters",
+      "intro": "Liquidity is how quickly you can turn an investment into cash without a large loss. Some investments are easy to access; others have lock-ins or penalties.",
+      "points": [
+        "Keep short-term needs in accessible options.",
+        "Check lock-in periods before investing.",
+        "Do not lock away your emergency fund."
+      ],
+      "example": "Money needed for a wedding next year belongs somewhere easy to access, not in a long lock-in."
+    },
+    {
+      "id": 21,
+      "title": "Retirement: start early",
+      "intro": "Retirement is often the longest-term and largest goal. Starting early gives compounding the most time to work, and makes the monthly amount needed much smaller.",
+      "points": [
+        "Retirement cannot be funded with a loan.",
+        "Account for inflation and longer lifespans.",
+        "Increase contributions as income grows."
+      ],
+      "example": "Someone starting at 25 typically needs to set aside far less each month than someone starting at 40 for the same goal."
+    },
+    {
+      "id": 22,
+      "title": "Planning for children's education",
+      "intro": "Education costs have been rising quickly, especially for higher studies. Planning early, with a clear goal amount and date, turns a big future expense into manageable steps.",
+      "points": [
+        "Estimate the cost in today's money first.",
+        "Adjust it for education inflation.",
+        "Shift to safer options as the date nears."
+      ],
+      "example": "A course costing ₹15 lakh today could cost far more in 15 years, so the goal amount should include inflation."
+    },
+    {
+      "id": 23,
+      "title": "Common investing mistakes",
+      "intro": "Many investing mistakes come from emotion rather than lack of knowledge. Recognising them is the first step to avoiding them.",
+      "points": [
+        "Chasing last year's best performer.",
+        "Trying to time the market.",
+        "Following tips from friends or social media."
+      ],
+      "example": "A fund that topped last year's charts may not repeat it. Decisions should follow your plan, not headlines."
+    },
+    {
+      "id": 24,
+      "title": "KYC and nominations",
+      "intro": "Up-to-date KYC details and nominations keep your investments running smoothly and make things simpler for your family if something happens to you.",
+      "points": [
+        "Keep address, mobile and email current.",
+        "Add nominees on every account.",
+        "Review nominations after life events."
+      ],
+      "example": "Missing nominations can leave families facing long paperwork. A few minutes today can save months later."
+    },
+    {
+      "id": 25,
+      "title": "How to read a market index",
+      "intro": "A market index tracks a group of companies to show how a market is doing. The Nifty 50 follows 50 large companies on the NSE; the Sensex follows 30 on the BSE.",
+      "points": [
+        "An index is a measure, not an investment itself.",
+        "Sector indices track specific industries.",
+        "Index moves are shown in points and percent."
+      ],
+      "example": "When the brief says the Nifty 50 rose 1%, the combined value of its 50 companies rose about 1% that day."
+    },
+    {
+      "id": 26,
+      "title": "Tax awareness for investors",
+      "intro": "Different investments are taxed differently, and the rules can change with each Budget. Understanding the basics helps you compare what you actually keep after tax.",
+      "points": [
+        "Compare post-tax, not pre-tax, outcomes.",
+        "Holding period can change the tax treatment.",
+        "Review the old and new tax regimes yearly."
+      ],
+      "example": "Two investments with similar pre-tax results can leave very different amounts in your pocket after tax."
+    },
+    {
+      "id": 27,
+      "title": "Spotting financial fraud",
+      "intro": "Fraudsters often promise very high returns with no risk, or create urgency to stop you thinking. Knowing the warning signs protects your savings.",
+      "points": [
+        "Be wary of very high, no-risk promises.",
+        "Never share OTPs, PINs or passwords.",
+        "Verify registrations on SEBI's website."
+      ],
+      "example": "If someone pressures you to invest today, the safest response is to pause and check with your advisor."
+    },
+    {
+      "id": 28,
+      "title": "Why work with an advisor?",
+      "intro": "A good advisor helps you set goals, build a plan suited to you, and stay disciplined when markets are emotional. The value is often in the mistakes avoided.",
+      "points": [
+        "A plan tailored to your goals and risk.",
+        "Regular reviews as life changes.",
+        "A calm second view in volatile markets."
+      ],
+      "example": "Many investors find that the hardest part is not choosing investments, but staying with the plan."
+    },
+    {
+      "id": 29,
+      "title": "Reviewing your plan every year",
+      "intro": "Life changes, and so do goals, income and responsibilities. A yearly review keeps your financial plan in step with your life.",
+      "points": [
+        "Check progress towards each goal.",
+        "Update insurance and nominations.",
+        "Rebalance if your mix has drifted."
+      ],
+      "example": "Marriage, a new child or a new home are all good moments to revisit the plan, not just the yearly review."
+    },
+    {
+      "id": 30,
+      "title": "Paying yourself first",
+      "intro": "Paying yourself first means setting aside savings at the start of the month, before spending, instead of saving whatever is left over at the end.",
+      "points": [
+        "Automate savings on payday.",
+        "Treat savings like a fixed bill.",
+        "Increase the amount as income grows."
+      ],
+      "example": "Setting a SIP date a day or two after salary credit makes saving automatic."
+    }
+  ]
+}

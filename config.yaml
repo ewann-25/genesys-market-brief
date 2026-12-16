@@ -9,11 +9,11 @@ firm:
   city: ""                 # shown after the firm name in the footer ("" = hidden)
   # Shown in the image footer. Leave a value as "" to hide it.
   # Example: phone: "+91 98271 12345"   website: "www.yourfirm.in"
-  phone: ""
-  website: ""
+  phone: "+91 99811 82864"
+  website: "www.genvllp.com"
   # Optional: your SEBI / AMFI registration line, e.g. "SEBI Reg. No. INA000000000".
   # Strongly recommended for client-facing material – check with your compliance officer.
-  registration_line: ""
+  registration_line: "AMFI Registered Mutual Fund Distributor · ARN-356657"
 
 # Brand colours (hex). Background is a gradient from bg_top to bg_bottom.
 brand:
@@ -31,6 +31,8 @@ schedule:
   #         close and say "Markets are closed today").
   # false = send on NSE trading days only.
   send_every_day: true
+  # Saturday = Weekly Wrap, Sunday = Money Lesson (chosen by Dad, Dec 2026). false = daily brief every day.
+  weekend_editions: true
   # "evening": built after the market closes, with THAT day's closing figures (scheduled ~4:00 PM IST).
   # "morning": built before the market opens, with the previous trading day's close.
   edition: evening
@@ -43,6 +45,17 @@ market:
     - { name: "Nifty 50",   ticker: "^NSEI" }
     - { name: "Sensex",     ticker: "^BSESN" }
     - { name: "Bank Nifty", ticker: "^NSEBANK" }
+    # optional: if one of these fails to load, the brief still goes out without it
+    - { name: "Midcap 150",   ticker: "NIFTYMIDCAP150.NS", optional: true }
+    - { name: "Smallcap 250", ticker: "NIFTYSMLCAP250.NS", optional: true }
+  # "Beyond the Nifty" strip (chosen by Dad, Dec 2026). Each tile is optional; the strip
+  # is hidden if fewer than 3 load. neutral: true = shown in grey (a rising VIX is not "good").
+  extras:
+    - { name: "India VIX",  ticker: "^INDIAVIX", decimals: 2, neutral: true }
+    - { name: "USD / INR",  ticker: "INR=X",     decimals: 2 }
+    - { name: "Gold $/oz",  ticker: "GC=F",      decimals: 0 }
+    - { name: "Brent $",    ticker: "BZ=F",      decimals: 2 }
+    - { name: "US S&P 500", ticker: "^GSPC",     decimals: 0 }
   # Sector heatmap tiles. All six verified on Yahoo Finance (Nov 2026).
   sectors:
     - { name: "IT",     ticker: "^CNXIT" }
