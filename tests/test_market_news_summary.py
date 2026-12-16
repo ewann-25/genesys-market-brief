@@ -36,7 +36,9 @@ def fast_cfg(cfg):
 def test_snapshot_happy_path(fast_cfg):
     snap = fetch_snapshot(fast_cfg, TODAY, fake_history())
     assert snap.as_of == date(2026, 11, 20)
-    assert len(snap.indices) == 3 and len(snap.sectors) == 6 and len(snap.trend) == 5
+    assert len(snap.indices) == 5 and len(snap.sectors) == 6 and len(snap.trend) == 5
+    assert [q.name for q in snap.indices][3:] == ["Midcap 150", "Smallcap 250"]
+    assert len(snap.extras) == 5 and snap.extras[0].name == "India VIX" and snap.extras[0].neutral
     assert snap.nifty.pct == pytest.approx((103 / 101.5 - 1) * 100)
 
 
@@ -181,3 +183,42 @@ def test_evening_edition_uses_todays_close(fast_cfg):
 def test_evening_edition_retries_then_fails_if_todays_close_missing(fast_cfg):
     with pytest.raises(MarketDataError, match="not published yet"):
         fetch_snapshot(fast_cfg, TODAY, fake_history(), include_today=True, expect_as_of=TODAY)
+
+
+# ---------------- Dad's Dec 2026 choices: optional cards, strip, weekly wrap ----------------
+def test_optional_midcap_smallcap_can_fail_without_stopping_the_brief(fast_cfg):
+    snap = fetch_snapshot(fast_cfg, TODAY, fake_history({"NIFTYSMLCAP250.NS": ConnectionError("x"),
+                                                         "NIFTYMIDCAP150.NS": pd.DataFrame({"Close": []})}))
+    assert [q.name for q in snap.indices] == ["Nifty 50", "Sensex", "Bank Nifty"]
+    assert snap.warnings
+
+
+def test_strip_hidden_when_fewer_than_three_tiles_load(fast_cfg):
+    bad = {t: ConnectionError("x") for t in ("^INDIAVIX", "INR=X", "GC=F")}
+    snap = fetch_snapshot(fast_cfg, TODAY, fake_history(bad))
+    assert snap.extras == []
+    one_bad = fetch_snapshot(fast_cfg, TODAY, fake_history({"GC=F": ConnectionError("x")}))
+    assert [e.name for e in one_bad.extras] == ["India VIX", "USD / INR", "Brent $", "US S&P 500"]
+
+
+def test_weekly_snapshot_compares_with_last_weeks_close(fast_cfg):
+    days = pd.to_datetime(["2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19",
+                           "2026-11-20"]).tz_localize("Asia/Kolkata")
+    df = pd.DataFrame({"Close": [100.0, 101, 102, 103, 104, 110]}, index=days)
+    snap = fetch_snapshot(fast_cfg, date(2026, 11, 21), fake_history({t: df for t in [
+        "^NSEI", "^BSESN", "^NSEBANK", "^CNXIT", "^CNXPHARMA", "^CNXAUTO", "^CNXFMCG", "^CNXMETAL", "^CNXREALTY"]}),
+        period="week")
+    assert snap.period == "week" and snap.as_of == date(2026, 11, 20)
+    assert snap.nifty.prev_close == 100.0 and snap.nifty.pct == pytest.approx(10.0)   # vs Fri 13 Nov
+    assert [d.isoformat() for d, _ in snap.trend] == ["2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18",
+                                                      "2026-11-19", "2026-11-20"]
+
+
+def test_weekly_templates_compliant_and_used(fast_cfg):
+    for t in [x for v in S.WEEKLY_OPENERS.values() for x in v]:
+        assert screen(t) == [], t
+        assert "week" in t.lower()
+    snap = fetch_snapshot(fast_cfg, TODAY, fake_history())
+    snap.period = "week"
+    assert "week" in S.build_summary(snap, date(2026, 11, 21)).lower()
+    assert len(S.build_weekly_caption(snap, date(2026, 11, 21), "Genesys Ventures LLP").split()) < 40

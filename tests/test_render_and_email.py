@@ -80,15 +80,17 @@ def test_real_send_to_dad_cc_me_and_records_tip(smtp_server, monkeypatch, cfg, c
 
 
 def _trading_days_only(monkeypatch, cfg):
-    monkeypatch.setattr(main_mod, "load_config", lambda: {**cfg, "schedule": {"send_every_day": False}})
+    monkeypatch.setattr(main_mod, "load_config", lambda: {**cfg, "schedule": {**cfg["schedule"], "send_every_day": False}})
 
 
 def test_every_day_mode_sends_on_weekends_and_holidays(smtp_server, monkeypatch, cfg, cal):
     _patch_live_data(monkeypatch, cfg, cal)
-    monkeypatch.setattr(main_mod, "load_config", lambda: {**cfg, "schedule": {"send_every_day": True}})
-    assert main_mod.main(["--date", "2026-11-28"]) == 0      # Saturday
-    assert main_mod.main(["--date", "2026-11-24"]) == 0      # Guru Nanak Jayanti
-    assert len([m for m in smtp_server.messages if "Daily Market Brief" in m["msg"]["Subject"]]) == 2
+    monkeypatch.setattr(main_mod, "load_config", lambda: {**cfg, "schedule": {**cfg["schedule"], "send_every_day": True}})
+    assert main_mod.main(["--date", "2026-11-28"]) == 0      # Saturday -> Weekly Wrap
+    assert main_mod.main(["--date", "2026-11-24"]) == 0      # Guru Nanak Jayanti (weekday holiday) -> daily brief
+    subjects = [m["msg"]["Subject"] for m in smtp_server.messages]
+    assert any("Weekly Wrap – Saturday, 28 Nov 2026" in s for s in subjects), subjects
+    assert any("Daily Market Brief – Tuesday, 24 Nov 2026" in s for s in subjects), subjects
 
 
 def test_holiday_real_run_sends_nothing(smtp_server, monkeypatch, cfg, cal):
@@ -183,3 +185,51 @@ def test_run_inside_window_sends_todays_edition(smtp_server, monkeypatch, cfg, c
     assert main_mod.main([]) == 0
     subj = [m["msg"]["Subject"] for m in smtp_server.messages]
     assert any("Thursday, 26 Nov 2026" in s for s in subj), subj
+
+
+# ---------------- weekend editions ----------------
+def test_sunday_sends_the_money_lesson(smtp_server, monkeypatch, cfg, cal):
+    saved = _patch_live_data(monkeypatch, cfg, cal)
+    monkeypatch.setattr(main_mod, "load_config", lambda: {**cfg, "schedule": {**cfg["schedule"], "send_every_day": True}})
+    assert main_mod.main(["--date", "2026-12-06"]) == 0      # first Sunday -> lesson 1
+    msg = [m["msg"] for m in smtp_server.messages][0]
+    assert msg["Subject"] == "📘 Sunday Money Lesson – Sunday, 06 Dec 2026"
+    assert "Sunday Money Lesson" in msg.get_body(("html",)).get_content()
+    assert saved["history"][-1] == {"date": "2026-12-06", "tip_id": None, "kind": "lesson"}
+
+
+def test_every_lesson_fits_and_is_compliant(cfg):
+    from brief.compliance import screen
+    from brief.lesson import lesson_for, load_lessons, render_lesson
+    lessons, start = load_lessons()
+    assert len(lessons) >= 26 and start.weekday() == 6
+    for les in lessons:
+        for t in [les.title, les.intro, les.example, *les.points]:
+            assert screen(t) == [], (les.id, t)
+        img = render_lesson(cfg, les, lessons[0], les.id, start)   # raises if anything overflows
+        assert img.size == (W, H)
+    from datetime import timedelta
+    assert lesson_for(start, lessons, start)[0].id == 1
+    assert lesson_for(start + timedelta(days=7), lessons, start)[0].id == 2
+    assert lesson_for(start + timedelta(days=7 * len(lessons)), lessons, start)[0].id == 1
+
+
+def test_weekly_wrap_renders_cleanly(cfg, cal):
+    for name in scenarios.SCENARIOS:
+        today = date(2026, 11, 28)
+        snap, headlines = scenarios.build(name, cfg, today, cal)
+        snap.period = "week"
+        c = BriefContent(today, snap, build_summary(snap, today), LONGEST_TIPS[0], headlines, None, edition="weekly")
+        img, _ = render_brief(c, cfg)
+        assert img.size == (W, H)
+
+
+def test_tip_rotation_skips_lesson_days():
+    from brief.tips import choose_tip, record_tip
+    tips = load_tips()
+    st = {"history": []}
+    t1 = choose_tip(tips, st, date(2026, 12, 5))
+    st = record_tip(st, t1, date(2026, 12, 5), kind="weekly")
+    st = record_tip(st, None, date(2026, 12, 6), kind="lesson")
+    t2 = choose_tip(tips, st, date(2026, 12, 7))
+    assert t2.id != t1.id and t2.id == tips[tips.index(t1) + 1].id
