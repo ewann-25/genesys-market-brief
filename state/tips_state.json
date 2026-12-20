@@ -112,6 +112,11 @@
       "date": "2026-12-19",
       "tip_id": 28,
       "kind": "weekly"
+    },
+    {
+      "date": "2026-12-20",
+      "tip_id": null,
+      "kind": "lesson"
     }
   ]
 }
